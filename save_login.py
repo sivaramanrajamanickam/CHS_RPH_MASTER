@@ -12,9 +12,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-import sheet_v2
-
-APP_URL = sheet_v2.setting("AppSheet app URL", "https://www.appsheet.com/start/4b240be1-4ccd-4180-bc86-cdb4d57d6871")
+APP_URL = "https://www.appsheet.com/start/4b240be1-4ccd-4180-bc86-cdb4d57d6871"
 PROFILE_DIR = Path("profiles/erph_session").resolve()
 
 
