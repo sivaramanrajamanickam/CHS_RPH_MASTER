@@ -7,6 +7,10 @@ on:
         description: "Run even if the sheet did not ask for it"
         type: boolean
         default: true
+      dry_run:
+        description: "Dry run: read AppSheet and save the result as a downloadable file, but do not touch the sheet"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 */3 * * *"     # every 3 hours: costs about 15 seconds when nobody asked for a re-inspect
 
@@ -47,7 +51,14 @@ jobs:
         env:
           GSHEET_ID: ${{ secrets.GSHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-        run: xvfb-run -a python inspect_appsheet.py
+        run: xvfb-run -a python inspect_appsheet.py ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Upload result and screenshots
+        if: always() && steps.ask.outputs.requested == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspect-result
+          path: artifacts/
+          if-no-files-found: ignore
       - name: Remove login file
         if: always()
         run: rm -f auth.json

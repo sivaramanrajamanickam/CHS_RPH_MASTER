@@ -169,8 +169,13 @@ def main():
     for f in fails:
         print("  PROBLEM:", f)
     if not write:
+        import json
+        os.makedirs("artifacts", exist_ok=True)
+        with open("artifacts/inspect_dump.json", "w", encoding="utf-8") as handle:
+            json.dump({"options": rows, "problems": fails}, handle, ensure_ascii=False, indent=1)
         for r in rows[:15]:
             print("  ", r)
+        print("Full result saved to artifacts/inspect_dump.json (download it from the run page).")
         return 0
 
     old = sheet_v2.read_options()
