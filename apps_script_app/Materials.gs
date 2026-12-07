@@ -300,8 +300,10 @@ function addHistory_(entry) {
 
 /** Run from the editor to test the photo search; read the result in View > Logs. */
 function testPhoto() {
-  const r = searchPhoto_('Gunung Mulu National Park cave');
-  Logger.log(r ? ('OK: ' + r.credit + (r.title ? ' | ' + r.title : '')) : ('FAILED: ' + PHOTO_ERR_));
+  ['limestone cave stalactites', 'rainforest river', 'Gunung Mulu National Park cave'].forEach(function (q) {
+    const r = searchPhoto_(q);
+    Logger.log(q + ' -> ' + (r ? ('OK: ' + r.credit + (r.title ? ' | ' + r.title : '')) : ('SKIPPED: ' + PHOTO_ERR_)));
+  });
 }
 
 /** Run from the editor to test the image model on its own. */
@@ -588,12 +590,14 @@ function photoTokens_(q) {
 }
 
 /** True when enough of the query's key words appear in the candidate's title/tags/description. */
-function photoRelevant_(query, text) {
+function photoRelevant_(query, text, lenient) {
   const toks = photoTokens_(query);
   if (!toks.length) return true;
   const hay = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ';
   let hit = 0;
   toks.forEach(function (t) { if (hay.indexOf(t.replace(/(es|s)$/, '')) >= 0) hit++; });
+  // Keyword-search sources (Pixabay) already rank by the query, so one matching tag is enough.
+  if (lenient) return hit >= 1;
   // With 3+ key words the last one is the subject (e.g. "cave"), so it must match too.
   if (toks.length >= 3 && hay.indexOf(toks[toks.length - 1].replace(/(es|s)$/, '')) < 0) return false;
   return hit >= Math.max(1, Math.ceil(toks.length * 0.6));
@@ -619,7 +623,7 @@ function searchPexelsPhoto_(q) {
   const photos = JSON.parse(res.getContentText()).photos || [];
   for (let i = 0; i < photos.length; i++) {
     const p = photos[i];
-    if (!photoRelevant_(q, (p.alt || '') + ' ' + String(p.url || '').split('/photo/')[1])) continue;
+    if (!photoRelevant_(q, (p.alt || '') + ' ' + String(p.url || '').split('/photo/')[1], true)) continue;
     const blob = fetchPhotoBlob_((p.src && (p.src.large || p.src.medium)) || '');
     if (blob) return { blob: blob, credit: 'Photo: ' + (p.photographer || 'Pexels contributor') + ' / Pexels' };
   }
@@ -635,7 +639,7 @@ function searchPixabayPhoto_(q) {
   const hits = JSON.parse(res.getContentText()).hits || [];
   for (let i = 0; i < hits.length; i++) {
     const h = hits[i];
-    if (!photoRelevant_(q, h.tags || '')) continue;
+    if (!photoRelevant_(q, h.tags || '', true)) continue;
     const blob = fetchPhotoBlob_(h.webformatURL || h.largeImageURL || '');
     if (blob) return { blob: blob, credit: 'Photo: ' + (h.user || 'Pixabay contributor') + ' / Pixabay' };
   }
