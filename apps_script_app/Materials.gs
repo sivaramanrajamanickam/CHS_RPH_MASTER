@@ -438,32 +438,39 @@ const SLIDES_SCHEMA = {
 
 function callGemini_(prompt, schema) {
   const key = geminiKey_();
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + cfg_().model + ':generateContent';
   const payload = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: { temperature: DEFAULTS.TEMPERATURE, responseMimeType: 'application/json', responseSchema: schema }
   };
-
-  let lastErr = '';
-  for (let attempt = 1; attempt <= DEFAULTS.MAX_RETRIES; attempt++) {
-    const res = UrlFetchApp.fetch(url, {
-      method: 'post', contentType: 'application/json',
-      headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify(payload), muteHttpExceptions: true
-    });
-    const code = res.getResponseCode();
-    if (code === 200) {
-      try {
-        const body = JSON.parse(res.getContentText());
-        const text = body.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
-        return JSON.parse(text.replace(/```json|```/g, '').trim());
-      } catch (e) { lastErr = 'Bad JSON from Gemini: ' + e; }
-    } else {
-      lastErr = 'HTTP ' + code + ': ' + res.getContentText().slice(0, 300);
-      if (code !== 429 && code < 500) break;     // not worth retrying
+  // Main model first; if it is overloaded (503/429/500) or unknown, try the fallbacks (Script property FALLBACK_MODELS, comma separated).
+  const models = [cfg_().model].concat(String(getProp_('FALLBACK_MODELS', 'gemini-3.5-flash,gemini-2.5-flash')).split(',')
+    .map(function (s) { return s.trim(); }).filter(Boolean)).filter(function (m, i, a) { return a.indexOf(m) === i; });
+  let lastErr = '', busy = false;
+  for (let mi = 0; mi < models.length; mi++) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent';
+    const tries = mi === 0 ? 3 : 2;
+    for (let attempt = 1; attempt <= tries; attempt++) {
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post', contentType: 'application/json',
+        headers: { 'x-goog-api-key': key },
+        payload: JSON.stringify(payload), muteHttpExceptions: true
+      });
+      const code = res.getResponseCode();
+      if (code === 200) {
+        try {
+          const body = JSON.parse(res.getContentText());
+          const text = body.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
+          return JSON.parse(text.replace(/```json|```/g, '').trim());
+        } catch (e) { lastErr = 'Bad JSON from Gemini: ' + e; }
+      } else {
+        lastErr = 'HTTP ' + code + ' (' + models[mi] + '): ' + res.getContentText().slice(0, 300);
+        if (code === 429 || code >= 500) busy = true;
+        if (code !== 429 && code < 500) break;     // wrong model or key: do not retry this model
+      }
+      if (attempt < tries) Utilities.sleep(2500 * attempt);
     }
-    Utilities.sleep(1500 * attempt);
   }
+  if (busy) throw new Error('The AI service is busy right now (several models were tried). Please press Generate again in a minute.');
   throw new Error('Gemini call failed. ' + lastErr + '  (Check the model ID and API key in Settings.)');
 }
 
