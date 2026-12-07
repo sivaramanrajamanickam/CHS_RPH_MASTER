@@ -312,6 +312,48 @@ function aiRequest_(cfg, system, user) {
   };
 }
 
+/* ---- Model fallback (Gemini): if the chosen model is overloaded (429/5xx) or unknown (404), try other models.
+ * Script property FALLBACK_MODELS (comma separated) overrides the default list. Other providers are not affected. ---- */
+function aiModels_(cfg) {
+  if (cfg.provider !== 'gemini') return [cfg.model];
+  const extra = String(PropertiesService.getScriptProperties().getProperty('FALLBACK_MODELS') || 'gemini-3.5-flash,gemini-2.5-flash')
+    .split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  return [cfg.model].concat(extra).filter(function (m, i, a) { return a.indexOf(m) === i; });
+}
+function aiBusy_(resp) { const c = resp.getResponseCode(); return c === 429 || c >= 500 || c === 404; }
+function aiFetchWith_(cfg, model, system, user) {
+  const c = {}; Object.keys(cfg).forEach(function (k) { c[k] = cfg[k]; }); c.model = model;
+  const req = aiRequest_(c, system, user);
+  return UrlFetchApp.fetch(req.url, req);
+}
+/** One AI call with retry on the main model and then fallback models. Returns the HTTPResponse (success, or the first failure). */
+function aiFetch_(cfg, system, user) {
+  const models = aiModels_(cfg); let first = null, lastErr = null;
+  for (let mi = 0; mi < models.length; mi++) {
+    const tries = mi === 0 ? 2 : 1;
+    for (let t = 1; t <= tries; t++) {
+      let resp = null;
+      try { resp = aiFetchWith_(cfg, models[mi], system, user); } catch (e) { lastErr = e; }
+      if (resp) {
+        if (!first) first = resp;
+        if (!aiBusy_(resp)) return resp;
+      }
+      if (t < tries) Utilities.sleep(2000);
+    }
+  }
+  if (first) return first;
+  throw lastErr || new Error('Network error calling AI provider');
+}
+/** For batch calls already sent with fetchAll: if this answer was a busy/unknown-model error, retry it on the fallback models. */
+function aiRescue_(cfg, system, user, resp) {
+  if (cfg.provider !== 'gemini' || (resp && !aiBusy_(resp))) return resp;
+  const models = aiModels_(cfg).slice(1);
+  for (let i = 0; i < models.length; i++) {
+    try { const r = aiFetchWith_(cfg, models[i], system, user); if (!aiBusy_(r)) return r; } catch (e) { /* try next */ }
+  }
+  return resp;
+}
+
 function aiParse_(cfg, resp) {
   const code = resp.getResponseCode(), raw = resp.getContentText();
   let j = null; try { j = JSON.parse(raw); } catch (e) { /* non-json */ }
@@ -1025,7 +1067,8 @@ function processJob_(jobId, budgetMs) {
         if (ctx.missing.length) { updateObject_('Gen_Queue', q._row, { Status: 'Failed', Message: ctx.missing.join('; '), UpdatedAt: now_() }); logs.push(logRow_(jobId, ctx.rptId, '', cfg, 'REJECTED', 0, 0, ctx.missing.join('; '))); return; }
         const ex = cfg.useStyleExample === 'Y' ? styleExample_(lessons, ctx.subject, ctx.form) : '';
         const pr = split ? buildSplitPrompt_(ctx, cfg, ex, split) : buildPrompt_(ctx, cfg, ex, '');
-        items.push({ q: q, rpt: rpt, ctx: ctx }); reqs.push(aiRequest_(split ? splitCfg_(cfg, split.parts.length) : cfg, pr.system, pr.user));
+        const rcfg = split ? splitCfg_(cfg, split.parts.length) : cfg;
+        items.push({ q: q, rpt: rpt, ctx: ctx, rcfg: rcfg, pr: pr }); reqs.push(aiRequest_(rcfg, pr.system, pr.user));
       });
       if (reqs.length) {
         bumpUsage_(reqs.length);
@@ -1039,7 +1082,7 @@ function processJob_(jobId, budgetMs) {
             logs.push(logRow_(jobId, ctx.rptId, '', cfg, dead ? 'FAILED' : 'RETRY', 0, 0, msg));
           };
           if (!resps) { fail('Network error calling AI provider'); return; }
-          const r = aiParse_(cfg, resps[i]);
+          const r = aiParse_(cfg, aiRescue_(it.rcfg, it.pr.system, it.pr.user, resps[i]));
           if (!r.ok) { if (r.http === 401 || r.http === 403 || r.http === 404) fatal = r.error; fail(r.error, r.http === 401 || r.http === 403); return; }
           if (split) {
             const arr = [], vs = [];
@@ -1137,8 +1180,7 @@ function regenerateFields(id, fields, note) {
   if (fields.indexOf('Activities') < 0) lock += 'Activities: ' + String(les.Activities).slice(0, 1500) + '\n';
   const pr = buildPrompt_(ctx, cfg, '', lock);
   bumpUsage_(1);
-  const req = aiRequest_(cfg, pr.system, pr.user);
-  const r = aiParse_(cfg, UrlFetchApp.fetch(req.url, req));
+  const r = aiParse_(cfg, aiFetch_(cfg, pr.system, pr.user));
   if (!r.ok) throw new Error(r.error);
   const v = validateAi_(extractJson_(r.text));
   if (!v.ok) throw new Error('AI output failed validation: ' + v.errors.join('; '));
@@ -1213,11 +1255,11 @@ function chunkText_(text) {
 }
 /** Ask the AI for {"items":[...]}; if the reply is cut off or unreadable, split the text in half and retry each half. */
 function aiItems_(cfg, sys, task, chunk, depth) {
-  const req = aiRequest_(withTokens_(cfg, 12000), sys, task + '\n\nSOURCE TEXT:\n' + chunk);
+  const tcfg = withTokens_(cfg, 12000);
   bumpUsage_(1);
   let err = '';
   try {
-    const r = aiParse_(cfg, UrlFetchApp.fetch(req.url, req));
+    const r = aiParse_(cfg, aiFetch_(tcfg, sys, task + '\n\nSOURCE TEXT:\n' + chunk));
     if (!r.ok) {
       if (r.http === 401 || r.http === 403 || r.http === 404) throw new Error(r.error); // key/model problem: do not retry
       err = r.error;
