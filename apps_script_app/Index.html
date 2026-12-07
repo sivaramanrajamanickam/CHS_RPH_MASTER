@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   SMJK Katholik Melaka theme
+   Colours from the school identity: blue, cyan, red, yellow, white
+   (house colours: red, blue, yellow, green)
+   ===================================================================== */
+:root{
+  --bg:#f3f6fc;--card:#ffffff;--ink:#14213d;--mut:#66728c;--line:#e1e7f2;
+  --pri:#1747b8;--pri-d:#0f3590;--pri2:#e8effd;
+  --navy:#0a2a66;--navy2:#071d4a;
+  --cyan:#0aa5d8;--red:#d7263d;--yel:#f5b800;--grn:#1f9d55;
+  --ok:#127a4b;--bad:#c1272d;--warn:#9a6700;
+  --shadow:0 1px 2px rgba(10,42,102,.06),0 6px 20px rgba(10,42,102,.06);
+  --shadow-lg:0 20px 60px rgba(7,29,74,.35);
+  --r:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0b1220;--card:#121b2e;--ink:#e8edf8;--mut:#9aa7c2;--line:#233250;
+  --pri:#6aa0ff;--pri-d:#8bb5ff;--pri2:#1a2a4d;
+  --navy:#0c1d44;--navy2:#08142f;
+  --ok:#4cc38a;--bad:#ff8a80;--warn:#e3b341;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 'Plus Jakarta Sans','Noto Sans SC',system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+/* four house colours stripe across the very top */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:linear-gradient(90deg,var(--red) 0 25%,var(--pri) 25% 50%,var(--yel) 50% 75%,var(--grn) 75% 100%)}
+
+.app{display:flex;min-height:100vh}
+
+/* ---------- sidebar ---------- */
+.side{width:248px;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 16px;color:#fff;
+  background:radial-gradient(120% 60% at 0% 0%,rgba(10,165,216,.28),transparent 60%),linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);z-index:30}
+.brand{display:flex;gap:12px;align-items:center;padding:6px 8px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
+.logo{width:54px;height:62px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);overflow:hidden}
+.logo img,.logo svg{width:44px;height:54px;object-fit:contain;display:block}
+.brand-t{min-width:0}
+.brand-t b{display:block;font-size:14px;font-weight:800;letter-spacing:.2px;line-height:1.2}
+.brand-t span{display:block;font-size:11px;color:#a9c0f5;margin-top:2px}
+.motto{font-size:11px;color:var(--yel);letter-spacing:3px;margin-top:3px;font-weight:700}
+
+.nav{flex:1;overflow:auto}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:#cfdcff;text-decoration:none;cursor:pointer;margin-bottom:3px;font-weight:600;font-size:13.5px;position:relative;transition:background .15s,color .15s}
+.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.nav a:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav a.on{background:#fff;color:var(--pri-d);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.nav a.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--yel)}
+@media(prefers-color-scheme:dark){.nav a.on{background:var(--pri2);color:#fff}}
+
+.user{display:flex;gap:10px;align-items:center;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px}
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--navy);background:linear-gradient(135deg,var(--yel),#ffd95e)}
+#who{font-size:12px;color:#cfdcff;line-height:1.3;word-break:break-word}
+
+/* ---------- mobile top bar ---------- */
+.topbar{display:none;position:sticky;top:4px;z-index:25;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff}
+.topbar .logo{width:34px;height:40px;border-radius:9px}.topbar .logo img,.topbar .logo svg{width:27px;height:34px}
+.topbar b{font-size:14px;flex:1}
+.burger{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:10px;font-size:18px;padding:0}
+.scrim{display:none}
+
+/* ---------- language toggle (English / 中文) ---------- */
+.lang{display:inline-flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;color:#cfdcff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;box-shadow:none}
+.lang button:hover{border:0;color:#fff;box-shadow:none}
+.lang button.on,.lang button.on:hover{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.side .lang{align-self:flex-start;margin:6px 10px 10px}
+
+/* ---------- main ---------- */
+.main{flex:1;padding:26px 30px 60px;min-width:0;max-width:1400px}
+h1{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-.3px;display:flex;align-items:center;gap:12px}
+h1::before{content:"";width:6px;height:26px;border-radius:4px;background:linear-gradient(180deg,var(--pri),var(--cyan));flex:none}
+h2{font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:-.1px}
+.main>p.mut{margin:0 0 16px;max-width:900px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid>.card{margin-bottom:0}
+
+/* stat cards with coloured accents */
+.stat{position:relative;overflow:hidden;padding-top:20px}
+.stat::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--pri)}
+.stat:nth-child(4n+2)::before{background:var(--cyan)}
+.stat:nth-child(4n+3)::before{background:var(--yel)}
+.stat:nth-child(4n+4)::before{background:var(--red)}
+.stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.stat span{color:var(--mut);font-size:12px;font-weight:500}
+
+/* ---------- forms ---------- */
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s,background .15s}
+input:hover,select:hover,textarea:hover{border-color:#b9c6e2}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(10,165,216,.22);background:var(--card)}
+input[readonly]{opacity:.75}
+input[type=checkbox],input[type=radio]{accent-color:var(--pri);width:auto}
+input[type=file]{padding:7px;background:var(--card)}
+textarea{min-height:90px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2366728c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+
+button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px;transition:transform .08s,box-shadow .15s,background .15s,border-color .15s}
+button:hover{border-color:var(--pri);color:var(--pri);box-shadow:0 2px 8px rgba(23,71,184,.12)}
+button:active{transform:translateY(1px)}
+button.p{background:linear-gradient(135deg,var(--pri),var(--pri-d));border-color:var(--pri-d);color:#fff;box-shadow:0 4px 12px rgba(23,71,184,.28)}
+button.p:hover{color:#fff;filter:brightness(1.08);box-shadow:0 6px 16px rgba(23,71,184,.35)}
+button.d{color:var(--bad);border-color:rgba(193,39,45,.35)}
+button.d:hover{background:rgba(193,39,45,.08);border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(10,165,216,.45);outline-offset:2px}
+
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.row>div{flex:1;min-width:130px}.row>.fit{flex:none;min-width:0}
+.chk{display:inline-flex;gap:7px;align-items:center;margin-right:14px;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer}.chk input{width:auto}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;background:var(--card);z-index:1;border-bottom:2px solid var(--line)}
+tbody tr:last-child td,table tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer;transition:background .12s}tr.click:hover{background:var(--pri2)}
+.wrap{max-height:62vh;overflow:auto;border-radius:10px}
+.wrap::-webkit-scrollbar,.nav::-webkit-scrollbar,.modal::-webkit-scrollbar{width:9px;height:9px}
+.wrap::-webkit-scrollbar-thumb,.modal::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--pri2);color:var(--pri)}
+.tag.ok{background:rgba(18,122,75,.14);color:var(--ok)}.tag.bad{background:rgba(193,39,45,.13);color:var(--bad)}.tag.warn{background:rgba(245,184,0,.2);color:var(--warn)}
+
+.bar{height:10px;background:var(--pri2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--cyan));width:0;border-radius:99px;transition:width .4s ease}
+
+.mut{color:var(--mut)}.small{font-size:12px}.err{color:var(--bad)}.ok{color:var(--ok)}
+details>summary{cursor:pointer;padding:6px 0}
+details[open]>summary{margin-bottom:4px}
+a{color:var(--pri)}
+
+/* ---------- modal & toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(7,29,74,.55);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto;z-index:60}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:18px;padding:22px;width:min(920px,100%);border:1px solid var(--line);box-shadow:var(--shadow-lg);border-top:5px solid var(--pri);animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:80;max-width:440px;box-shadow:var(--shadow-lg);border-left:5px solid var(--cyan);font-weight:500}
+.pre{white-space:pre-wrap}
+
+/* ---------- weekly planner ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;box-shadow:none;padding:10px 16px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--mut)}
+.tabs button:hover{box-shadow:none;color:var(--pri)}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri);background:var(--pri2)}
+.dayh{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px}.dayh b{font-size:15px}.dayh span{font-size:12px;color:var(--mut)}
+.slot{display:grid;grid-template-columns:120px 150px minmax(240px,1fr) 80px auto;gap:12px;align-items:start;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:12px;box-shadow:var(--shadow)}
+.slot.f2{border-left-color:var(--cyan)}.slot.f3{border-left-color:var(--yel)}.slot.f4{border-left-color:var(--red)}.slot.f5{border-left-color:var(--grn)}
+.slot.clash{outline:2px solid rgba(215,38,61,.45)}
+.slot .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.slot .acts button{padding:6px 10px;font-size:12px}
+@media(max-width:900px){.slot{grid-template-columns:1fr 1fr}.slot .les,.slot .acts{grid-column:1/-1}.slot .acts{justify-content:flex-start}.slot .st:empty{display:none}}
+
+/* ---------- teaching materials ---------- */
+.mitem{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.mitem:last-child{border-bottom:0}
+.mitem:hover{background:var(--pri2)}
+.mitem.on{background:var(--pri2);box-shadow:inset 3px 0 0 var(--pri)}
+.mtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.mtype{text-align:left;padding:10px 12px}
+.mtype.on{border-color:var(--pri);background:var(--pri2);box-shadow:0 0 0 1px var(--pri)}
+.mtype b{display:block}.mtype span{color:var(--mut);font-size:12px;font-weight:400}
+.abtn{display:inline-block;text-decoration:none;padding:8px 14px;border-radius:10px;border:1px solid var(--pri-d);background:linear-gradient(135deg,var(--pri),var(--pri-d));color:#fff;font-weight:600;font-size:13px;margin:0 6px 6px 0}
+.abtn.alt{background:var(--card);color:var(--pri);border-color:var(--line)}
+.abtn:hover{filter:brightness(1.08)}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .topbar{display:flex}
+  .side{position:fixed;left:0;top:0;bottom:0;height:100%;transform:translateX(-105%);transition:transform .22s ease;box-shadow:var(--shadow-lg)}
+  body.nav-open .side{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(7,29,74,.5);z-index:29}
+  .main{padding:16px 14px 50px}
+  h1{font-size:20px}
+  .g2{grid-template-columns:1fr}
+  .box{padding:16px}
+}
+@media print{.side,.topbar,#toast{display:none}body::before{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">&#9776;</button>
+  <span class="logo" data-logo></span>
+  <b>SMJK Katholik Melaka</b>
+  <div class="lang" data-notr title="Language / 语言"><button data-l="en" onclick="setLang('en')">EN</button><button data-l="zh" onclick="setLang('zh')">中文</button></div>
+</div>
+<div class="scrim" onclick="document.body.classList.remove('nav-open')"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo" data-logo></span>
+      <div class="brand-t">
+        <b>SMJK Katholik Melaka</b>
+        <span>Malaysia AI e-RPH</span>
+        <div class="motto">亲爱忠诚</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="lang" data-notr title="Language / 语言"><button data-l="en" onclick="setLang('en')">EN</button><button data-l="zh" onclick="setLang('zh')">中文</button></div>
+    <div class="user"><div class="avatar" id="avatar">?</div><div id="who"></div></div>
+  </aside>
+  <main class="main" id="main">Loading...</main>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ---- School logo (if left empty, the built-in crest is shown) ---- */
+const LOGO_URL='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAD9CAYAAAD57ziAAADQ00lEQVR42uyddbgV5fbHP+87s+P0OXRLCEipCGIgAiZeRUJAMZBr4bX1mhiA3R3XunaBIgaihKSKlIqENIfmAKdjx8ys3x8ze7NPgMQB8T6/eZ6R496zJ95Zvb5rLfj/7WBvasSIERowAEzTRESOHDVq1ActW7Z00tPTnfvvv39dUVHRkYZhxH5jvPrqq76pU6eaIqL+fwn/f/uf2kREjRgxQk+dOtWMc4lSiEjqc889N3LQoEGlaWlpAogGUUpJ7969S19//fWRIpJqmmbFU2oR0f+/sgdBmv3/ElQ/MwBMmzbNWL58ufrwww9l+vTpVsL3fqDVe++9d/OYTz/tN2XSpKzSsjIA21TKEBEAsUGlpqbSvUePgsZNmnx6ZPv2a5s1a7atV69e7yulSmKaZerUqQqgZ8+etoiglJL/fwv/vx0SjOAxgxoxYoR+9dVXfVdddZVvF8f6ioqKjvz888+H33XXXUu6du0aqZGVJYAocHxaOwZI4u7T2gEcQJKCQWlQv760aNFCbrrpph0TJkz4r4gcmZSUVNXl9FVXXeV79dVXfZ6WUf9vlv1NthghjR492vibMoSeN2/eLhkhxgwiklRYWDjsu+++u6tnz9PuHDp06LLOnTqFGzduLEBsj1bFGBV3v9aOgigQASxA6tapIyeddFLkH2ef/d+PP/74rk2bNv1LRIIikpTgt1RinESm+Ruuv/Hqq6/6PP/tf8/EGjFihB41apRT8aGVUvahzhgjR440Ro0aZVVkBMAHOD///HO7JUuWnDZlyhTnsMMOG7Zx48bMgoKCmsuXLWPdunUUl8QsIqImGEpr5THcnr8opWL/StRxHMBQQJMmTTiiTRuCSUnbjjrySMMRGZ+fl/f7eeedZ9arV2/SEUccsQjQfr+/NBqNJr4Pc+TIkY5SyjnU13/QoEF6zJgx9u5o6W+9xTRGXl5e07feeuv2r7/+elBycjIAAwcONA5FE0BE9IgRI8wKmuG4tWvX3nbXXXf9e8SIEasvv+KK7Z06ddpWu3btaKNGjSQrMzNRQ1hAREHEbxi2TynHVGrX2kIpMbUhpmGKofRutYqplHjap5xmASQlOVlq1aghhx9+uDRq1Ch6yimnbL31ttu3jxo16v0ff/zxNhE5wWPuOKMcqg5/4vpnZ2cPmjBhwu1lZWVNE2nqf8GsMj0Ca9anT5/VjRo1kiOPOkpGjBgxZ/PmzRckSoVD8cWISGDKlCnXP/3002svvPBC66ijjpLatWolMkJsjwARA2yf1o5Pa9ktQ8QZQ4uhtagK59Me0/zZ7z1mEZ/Wjk8pR3mM6e3x8yUHg9K6dWvp3bu3dc8996z6+uuv7xCRLodiwCbm23l/N3jyySefOfPMM6Vp06ZyxhlnrJ49e3aziu/pb80cf/zxR7N+/fqt1m6EJQTYAb9fzjrrLHn77befEZGGAN27dzcPAU1neC/muGefffb2s88+e03btm0TCTgCREylbL9hOKarGZw9YoYqduX9m5xRQ2qc3E9qnzVU0g87XHze9Qz24bxKienujk9rx28YiYwjgBx++OHSo0ePguuuu+42ETlRaw1g/NWSOUGgqrfffntQ9x49FtWrV09wtWUIkFNPPfXvzySJmuP8QYNW4764qPfixAAbiDZt2lSuvfbaxZs3b27q2dnqr9AmMcJITU1l7NixN1500UXFDRo0iDvUBsQYQvaJGZRytYXS3t9KtFKS2byN1L36EUn7zwIJTAhLcJItNT/Oljr3j5GM2vVcBoqZXN7vzT8xwf7MNDNdvyMCSI0aNeTiiy+2Pvvss/diUbGBAwcaf1GuKEYzDZ977rm5HY48Mi6U/J5GNpWKAtKzZ8/Va9eu/XsySeyGy8rKml1y8cVrfKYZZ45yERrDiElkOe200wrffPPN24PB4EE3uWIJPBE57vobb/z06I4d4y/GI6h9IsiqNEXsb621pGik1tOTRU8V4Yti4bNc4dMdwucFwhSRzCcnS1JyimitRXuaxIxrlv3bY8zirb/TqFEjOf/88z/dvHnzcQeb6BLf9RdffDGoZ8+ei1NSU91In1J24vqbnqBVSslpp5225m+nSUQkZqI0Gzp06BqfzycarF0RWYI2kYYNG8qzzz03V0QaHSxHLMYchYWF3W688cayYDC4R4xhxrXBn/gaSokGSarXRLKGPSqZ1zwpKVk140Se1uca0d9EhE+3C5/nifo8X9Sn28U3ISJZd70tPr/f9SE0kjn4Vql155tSs1mbP/VRXGn75/doKhUTVNFgMCgDBw4smzZrVjeA3YWzq2ubN2+ez6OXRq+99trTxx13XCw/ZPm03t26WoD06tVrjYg0+1s47onMcf311/8pc1SRGLPS0tLk/PPPX7p06dKmMXUfC3EeKLMqJyen2wUXXFAKONpljt0yhU5wpHU5p9qoTLSeOVTj3g+FaSLqO0dqPzVJ0mq4jn7Q55f0x78TvokIY3cIY3OF8WFJf3qapCQlCyB+n0+y/v2q6O9sYYpIw9fnS0paumd+JV5Pefen4s55TGPF/JldmWfeO4oAzrHHHlv60UcfdUsUIAdie/XVV2PM0XD48OF/NG3atEqtsZv7tbTW0q9fvzUxc+uQZZJE5rjpppvW+v3+PWaOOJO40tYC5Kyzzir44Ycf7jxQ2KPYQopIl0svvbQUcEytq34xnhaIEVzQb0pmkyMkUK+t+Ou1laz6h4lPuYRYiWg9hso88Wzxf7pNGLNd9CSRrHveF5/pEwWSdczJ4huXL4zNFz7bIcY3Eal19lDBMynSr39O1GQRxmwT4+tSST37CjG0IUYiI3v3qEB8IJm16ktW06NE12wtqU2Oksy0zLh5plG71D4+rW1AevToUbp48eKTDyDRGQAbN27s27t37z88hg7vVmtUZBKXUSxAzu3TZ+0hq0kSmKP5HbffvjYYDIraBXOYic4qahemgbIB6dixo9x77713+ny+avVLlFKx/EvgymHDJgeDQTGUilTNHG4I1q+QjEbtpE63yyWj/3OSeuloMS4aI8ZFn0raJR9I1tn3S412Z0hyWmZ5xxrihFyrzzAxvo0Ko3NEfedIjSF3iwYJBIOS/uw04esy4fMCSf5onaQd1koUSO1TB4gxISKM2SZMiErNf78i/opE7jFhwO+XrCO6SY2z75Gsi9+X9H9+LlzwiQQuHSuZ578pNU6/TTIPO0r8isr3WAWT3PLvf5eKSPfRo0dXW3RLRHQsWvncc88NOO744wu0+xzRqoWpKhfYqJqelGUYhgwZMmRtWVlZ80OKSRKZ45577okzh28XkjgmhWPSzty1JHMAq27duvLGG2/MEZHG1fXgr776qk8pxRdffDG8VcuWMZ+jyvtVICkZtaTGabdLxmXjRA+dIFw8Thg8Rrgwtn8qXPKV+C/7TpL7vyQ1Du/kmVx6p3TXWoJKSeqoz4TxYeHzfEn5aL2kNmguPpD6D3zqfv5liaQ/N0sC/oCk1qwrWf9d7DrwXxZLyqu/SnJGlqiYkPGYT4FkND1asvo/I/7LvhEu+Vq48DNh8Gjhok/dfy8cKwwZL5mXfSE1TrtN/Mnpu1x/031P4bp16shDDz30jCec/NXpjL/00kt3HX/88YIrSO1dmVE6IcChdxH2jplbhtZyxRVXrBWRamMSY3+ZQylli0jzBx98cOrjjz12WCQUsgylzIowCqU1tgg1G7fE13kIgYy6kLeWiGVhKO1p2PJhP59h6MKiInv27NmNbNs+Z/LkyePat2+fP2/ePN9rr73m7Gs4sXPnzo6IZN50000f/TxnTtCvtXYcR1VE4dgI6TXqonsOJ792Z8KhMsQOuRjCcn6RgBPFjpYSDdREH9aVjNB6SravRykNIiiliYqDuW0dnHoJTjSCnVGHlLI8rF+nY5zUj7JGbQAhOWcd1oQ3STl1EKWnDsUqLUKlZuJ/915Kf/8RrQ0Q9x5EhDqtulB24p0U+etgh4tBoqDEu8fYvw7YYUJRh7LM1tRqdhS+nF8pLS1GV5EjNLTWRcXFTl5eXstFixZNP/vss9eNHj3aGDNmjOyrSXvdddc5ItJYm+Z9L7744r2LFy2y/FobThXms1IaS4RgwE/qMYOItD6HJLuQSOFWlDagIn0ppRGxflu4sMbGjRv7zZs378v27dvn7s89A+hqYI76Tz311NRHH3mkSWgXzIHSWI5DZsPW6FMfoKDJmRQf8y9Seo0ivVZ9LHFAVeZV27YxlTJycnKskSNGtLz88sunlJaWNu7cuXN0X5OKw4YNM0VEvfPOO9fMmzevJuBUfEFKKRwgOZiEr/ttFKa2QoULQSvvPisSlAKlQZsou4ySKJQe929qNO+EI46LoxIbrTT2snmkLpgASWk4VoToCX0IJgUJBVLdUzkO0fQaBFJSsbr0pkwU+JMIbPwD+4dxLrGLS/SOCGlNO1N8wh2UOgbKKgFtuPcSv8eEf5WB0goiBWxLbond9d8kB5M80VT+mcRxlFZKVq1aVfurr756REQC+xP2HzRokC0ijZ968skpb7z22r+z1661fVqbdiXB5NGLOGTUqEvyqXdS1OFSrCYnY/W4l8yWJ+A4tvuc5ekRpZQplmX997//bXLFFVdMFZHmgwYNsvdHk+h9tSNjmuOmm29+8uGHHmpSUloaNbU2nUqcrbHFIbN2fYI9bmWblYKU5WGV5rMjox3+Mx4ms1FbbLG9F1vpWviUMiORiPXWW2+17N2795Rffvmln1djsVdJRRFRr732mgX4F/7++y25ubmYWuuKDC0oFEKgQx8KszpAtAjRe7bGogyUWJTYPszjh5GcmoEtAqJQShGxLJj1GT6xIRzCqtOUjDMGQ0YtVys4Nk5WHWr1vZrill0gVIwvKYmMn78kkr8d7WlbR4RgagbBE6+mxDJQThRRf36PAqBNnFABxTWPJPPYQai4lqmgRZQyCgsL5aeffuoBpHlErvbW3xg1apSVl5fX9F//+teUe++7r+X69esjPqUMF3NZUXMY2OKQ0fAIks56kB21umCV5kO4gJBjUNLlRlKadMRxbJTWVTKJY1nWe++91+SWW27ZbybR+5I38KrhGr3++utT33/vvQtz8/Isn9a+ig/smlUOGXUa4Tt1BFt0XbBKwPC5EiBawnadhT51BDU7noWIgyQgV2ObI4KhlKlFnClTprS8e/jwsR999NHdwWBQPFSn8spRd/s8Y8aM0Uopyc/P7zp3zpwsx3EcXXENlMIRh2CN+kSO6Ec0VFjpRfw5k2iwy9jmb0z60f3cCyiX6QSwFs/GKM4F06AMk5xBIwjVPxysKCCEzSQ29L+DaDANBHyhYkI/fYPtMS4oFJDSsifb/A3ADrnX3JtAhWHglBWR3/QfBGs1whGnKiZRCuxZs2bJL7/8chXAa6+9Zu6hX2oopZzp06dbP//8893nn3/+L6+++mrLcFmZ7VPKX1mQuk9mi039TmfhP20UW1QdiBa7tKJNcKJEVJDIcTeSVK81luNUqUm0UmY0ErFefumlJrfccss0EWm2r0yi99bJ6tmzp+Xz+ZwbbrjhnrvvvrvJjh07wj6tzUrSQGlsx8Ffsx50u41tvoZglZZ/IGWAHSY3YlJ29DXU734ZPlNhezZ7xQcHtKmU882ECfZdd9314L9vvfXnzZs3Nw0EAtKzZ0/rz6DbI0eONESEGTNm9Mpeu1YDVqUX5ZkaKU06E9bJIA6yLzg+rXCiYcL1jyEY8LsE6Eo4nB0bSV7zK/iC4FiEUmpgG35Xg+BmTcPa59YVmiZOUT72llUec4CIgz8QgOY9cKyIa/rtrRWAAizCRhopLU6qEq/oOA4CsnnjRmPChAk1PRNV/XmQUNmALSJNb7/zzsevvfbaBydOnJipRRytlFG1lSH4TEXtEy+k6Mir2RY1wQ6VN72VBjtMxJ8BPe6hRqO22LswtwyPSV568cXGt9122/R9ZRJzb+s5RKTZf//73zE333JLp8KCAtundaAycyhscahZvxnOSbeSF2jsao6qTAClUdiUlpXhtBhIRqAGxT++RmlxIabSiDiV1LZPa9auXWs/+fjjXSZ8880vTzzxxB/9+/f/T8OGDWckJyev8TRcuRet3d9ERMQcNmxYy5ycHPTOEteE8zsYgKrXAWc/AK4KjUiUMn9t/Bn1IScbAbTShMMRgptXQ0dvPRy7Cunt3Zc2CeSsIVqUV+4bIymLcEoDiFoopZF9vEvHsSmt0Q6fobHsyk/s09ooKCxk1apVF4rIqOTk5MLYmgLomHb1/CKttezYsaPff//73xN79+59+U8//pi1IzfX9rmBkErmbMwEDyQlk9L1XxQ3PYPS4gJXdFelFZUGJ0LITCVwyn2kTn+ckuwFGBVoJa5JolHrxRdfbGya5nQR6a6UWrM39STmnjLHAw884IhIi6effnrqY4891thjDqMq5hARUmrUhZ7DyTPquppjN/axoEALodJCQvV6UKtXQ3wzn6Zg63oMZbiStIJkM5UyopGIs2DBgszfFy48/qsvvzy+Tt26+TfeeOO2ps2aYWjNpk2bWL1qFes3bqRmjRo0atRI/nXNtb5JkyY1C4fDGEoZFfWHg5CcFMROqYXjEcy+EJ94DrdKTiW90REU5GTHDSQB7MIdO5miSqSAcjWK6SNp43KipSWg3XSlAuzkDEKWgJJ9ZA7PrLEsUrLqotIyieTnYsSCAAkCSUT4Yty4eqZp/nL11VdbGzZuVDt27CA1NZUjWrfmsKZNyUhPJy8vj2XLlsngwYNbzZg+nR25uQD2rvyNuDNesy7BrteRk3kMUpQHxp8UPSqNY0fIcwL4T7qTFB6jOHt+JYEa0yThUMh6+umnG4vIdBE5BVgF7BGT7Kk96fTv33/weeed99IXX3yRZdu2ZSplVvXQIoJh+tCdr2CH2QAiRZVU4C6LG7WCaDE7kluS1H0UNRf8h4KVc3BQXsRSyjtkrskltmXJpMmTbSATyDQNAwVE7V0WKzqmm52vTJMC2hfAH0yJh1IrP6TjRuchIZxa9Qs1DRPLn1r5BvK37DEhx4o7EoPhZko6IYzds6843n15Yd6qJLI4EEiGQHBX7x8N7MjNlddee615xe+/dEPCmIaBZdvYLk3YuLksQ0QqmVTgZioRh5rNjsE+7lpyAvWQcBEYe2gBKQ0SIYKf1JP/Tdaku8nfsgZdmcHj5tZzzz7b2HGcL59//vm2oVCIUaNG7b8PMnLkSKWUkm+//bbejBkzsmzbLgsYhll1uahLJOJLIpzaCOxw1S9l994jEi2h1MxATh5OypHnYCg3alMVJktElALt09rnFSk5YtuObduOCfF6DV/5f7XsQuxrwAqVUlJU4ElsqawafMmkJCeRlpKE9qdWIN3y2jQSjSAl2yuzTyBpz90ZqazJpDAX3+6qlUWh/SmkBwOk+g3wp3onqHCfWiOhYiRUuntJqpSquJaxHcdxotGog+M4Xg2K4QlQJVU644ISIbPdqUiPe8hXmUikeA8FaUVzK0yhTkfS6pXzISsyud80zVA4HPr111/bFBYWXqyUkliSe780yMiRI21A33777W/Pmzfv3OnTp/fIycmJVhW1Ate5lnARqRtnUtD2Yuyywt2aV7uWDha5ZQ5mp2tIr9WSkh9eJhIOu2FOqay5vHuJi/I4QXkvSMpb9rt1XSORKIGyXFSmKn+8CAF/gNRNs9BrJmEqRVKd9hQ3/weltuk1IdkpKkRpdKSEouwl3tklLkSMmo0qM1+Vus5BZ9UmYBqUWA5aeVcpzSdJRYhKspfSVOWYONlvkLZ+InrdDCK2hb/ZaUSadKc4Ynv36ZrCyjQpzd9BuKjQlZa7uKdYkGRXa6g8yS3eXrVJ55pUPtMkq+tVFDY/m1CoDJS9bxkHx8YIpFErfz45635Fx+OEFWWAJmxZ0caNGwfPPffc6X6/f6KXHth/EyvWZ2nUqFF5InLWRx999O1DDz/cffGiRbbfMLRt2xUzTDgCpQtGk9moC7kphyPRkn3QJK5UtkJF5DY+jZq96lL0/ZNEi7ajq/BLqm1TBo7YsHEeRsNuWDGaFgd/MJX0Je+RN+dj93NAr5hPrWgR0bb/JBoujT+niIDhJ7V4NQVlBV796E4m1CmZf+7dKAV2FBq0gtQMyM8FL+9tlRWQUrSOwvQjEat0pynoOPiCKWSt/IQts94jtkrmmkXU6LCESMdriESjcYtQaQNzx1JKHcfL+jv7mjn+0/dpiUNGegZG1xvJrXciVlmBF4HT++blmUGSS9dTMu15CJftTKJWYI6o40Tr1q3ru+OOO6Zfe+21ZyqlwiKi9qSHmN7znI9opVRo8ODBZz704IOX9uzZU0dsW7SubK0YShOOWpTNepFUp2jvNUjFDHWkiB0Z7Qj2epi0Ru1AXImplD4Au/syo5t+JS2yFYwAiAW+FDI3/0je3I+xRWEqjak0KE3+/C/wlW4Bw7/zBYlDwO9DZU8nEo24xKfAEQd/ahr6sCMgEvb8Gama4BwHrAiFSRmYGbXjGlB7CUdjw48E/CYqfk2XKYNlW8md/REOClO79+kog22/TyRj41SUP9mLnPkIhnOwVkx2o4nqwKwpHuMFazZG9byPvLrHYZXluybsvkYKRZHqU/jmv0FRgZdArbCOhscch7ds6Xv22WcTmUPvaYM9vRcRD8fjunDfvn3f/fe//31B52OP1VHHQVe4mIiDoTRlW1cia6ah/cn7Lpli+ZJoCYWBOuhT7qVGhzPQSrDFwaru3bERcSjJ3478PgbT7wcHUkwhumISluMuvIjjRkzEwbFtMnTUle6etsFMokbRSgr/mOrZxTuXSPmD2Jn1UCnJqJRMdCCID8GHYHr/6kAQnZqJSkrDX7Me/qxa8SSqeLn+/CVTqVG0EjFTUOJ4SkSR6hMiluUaHI57n1oJohTWyqmkqRCgMPxBAmu/p2THFhzv2a0DsKa2ONRqdTz69PvJTz3cdcb1fsAAxQFfMqk5cyheOw9dRTpAa03EcaLNmjXzPfzII9MuuOCCROZwqj0PEjO3REQNGzbMPOecc0a/9957jBg58t3Vq1aZPqW0Uw6G4L5Gln1DaotTKcSI2777zCR2mHzHR+CY60hvcAyy8Vf8dpFnblVnUZVCY1Mq4vpQZhCjJAcK1nmmUvn1NQIBihwTJbYrmY0gNcwwRZOfp6ystFzoVKMoy88l+fXbyGzUGkoLcbZl42xeh4RChABfMEhynUbo2o0hrQYqZx35i+a4oQDHjt9hqKyU0tmvkdbjHorED3YZyvBRHLbx+XyuKRWnKUEjFG1ZCfmbIaUhhkQJKqHW4cdg+JMQp7pbTXlZ/9ptiTTvRZnjR1mhPYLE/JlcD1JGZNE4Ig6YqryxqpQi6jh2w4YNfSNHjpw28Lzzeu0Lc+w1gyT4JNGBAwf6L7nkktGPPPJIs6eefPLRHTt2RA2lfDEHzQ2vacK5G0nL+R3qHO/CBvanOlBpwCYcsQnXOYlAw5OJKruS9Kiujnphy0EiEdCawpJizIL8cvGqWJIrWKseVmptJKQhkEFNyUf/9BKlW1a6SOVy9yfg2Gyb/nmV6lvhtu4Irfq9AplVynNjKE3hut+p+9MTBE64me1mJhKNYqXVJ61eU7atX1EuN6AAKxKBqAVaE4mEyW15Hmbr8/bvvex2HRVhMYmGStwnU3r/mc4MklqympKNS13HXCrl4mxTa9W/f/9pQ4YMOWtfmWO/4O6LFy92lixZYjz33HO/7tix49Iff/wxXVfAKyil3KhFMBnV6DisaKQaXoRyz+FEsKMRIlGLqGUTjVbvHonaOI7j4rDEISslGd/WOZQV52PETSbX1LFKi8hKCuBLz0JvnIc96zny1y8qH5NXnj+lXNBi7Ay6QnRNEmxfL3uB9vwD4nv5qGHRjo0Ets7Hl5JGcnKQtHUzyF06DeU48TMqpXCUIr12QwJtexMWA6UEy7YPyPpFo+55I1ELxwp7SGhVHQVIYAYx188ktHa+B0mScgLcElHHn3DC9k8//bSzUirkQaT2SYqa+1GVJx56smjBggUvTZky5aH58+eXC/8KbpLJ2rIUO1wI2rd/ZlZFbaIOfNszN/BkUWymU6Neewo2rXaRvXGpLDi2zbYf3iYl5RPCJWU4EJfcMRiIIwnECgSDAYyazYmqAJn1m+ALpCIe5F2FS8jL20p4x0YydYTS7WuJROx4Fj4mmbVypaepNHlbsjG3PEZSWgrbi0qwKjqYykAci2CTzuQHa0JZkQtwVAe4bZyq5pOLEDQM7B3Z2B4BS4JAtkWcunXqGLfffvscn88X2lfNsd8MUqEL3syOHTuWzJ8/P6BICPbHbt6OkG7Y7LD9/B03pTTRcJiy1v1JXzuPwtxNaG2gRVwm8Bi2sKQMQ2kMT3G46FQHDaSkpqEyGmHUaY1RozmRzBbYqQ0IWUKuP+A6mgnSPhyJoBybqBlFFW6mllWEtXUpZRt+xSjeTKgwj6iX5SbOkEJRUQlaaQwR93ye5rIci7SaDSlt1ZdIOBRHz/79XoaBaZeQauVSUgkfqrBEnJO6dTN69OjxrmVZatq0aXuU79hjBqmIdhw4cKDsigM91KYCZg4cNGgt0E5EKqkIZYfxORFQKQcuf3EAN8E16QrNGtQ9416M2f+hZO1vRGNZCa9yL2YPOx7l+U1FUq1mBFufhtTvSL6vNphJRB1w7ChEIqAgUhalvFwRUBpRUBjRkNKMUm1g1OiIccRAkiM5pGz5heiGeZRk/0Ioans+ivKqM3fqaUcExCarURt8XW8gR2fuEzz+UHkToHEcBztaVnXeCKhVqxYZGRmpXvOJP4VSjRkzhsWLF0u7du3U4sWLJRGjZYILRmzXrp0aNGiQDBo0qCoKNkaPHk3F72Kdz0eOHNngkksuyfSMYlUxHi1GkIj2g/03bsitNMoqY6tRj/ST7yHrsO8pWTaZsi0r0LEIlQbRCn9qTXwNO+I7vCehjMPZoZOJRi233iNavNPsiNnku4GrKyWIHQZbsAEbzXajDsZhvfE3OYOkNstIXTuVkrXzsIpzQcQ18byO1kk1GhBs2QO7dV9yLB/qb8scxAGchi+IEUjd5VGlpaXYtl0ycOBAY/Hixboqphg0aBBjxoxxqpouMHDgQCPWTV4lQn99Ph85OTk9Fy5c6N+Yne0ce8IJ+vDDD1+ptV7lRacUoAcOHAhAvXr1zBdeeCG8atWqi6644or3p06dGvFp7Y/5IDFoQc3GR1DW435KLQ3K+XsPthJXuuNPIYtSopt+RRWux7DDBDLqQDATK+Mwivz13OpBKwLYuwU07pMkFU/jmEGCfh++oo2YeStQhRuwRWGkZFGoMkiu34YSXxZ2pNTDKv/NZ+k4NoHkDAI/P0vR4u/Kwdw9H8Rq3KSJ+fDDD4+8+OKLRyW2Uh0zZkxMuQpASkoKGzduPGPixInp9erVuyIQCLzYpUuXX5RSG7t3725Onz7dinXQbjh//vyjX/7Pf27NXrOmx/btOwiFysjIyKBevXoFPp/v7aFDh0648MILvysqKiqXjNm2bduJffv2fWrWrFnHGV7GvRwsWRxS2/eitNM12JHQAQsnHnxGsd0goC/ogebshKKeKNgRLzarDqxAiGXijYBbqSleAZF4MTArAk50/7LWh9S6O+BPpfb6CeR+/2I8S18+cir2Sd26qReef/6uo48++g2lVG7s+5SUFLZv3376jTfemFZSUnJXTk5O5+zsbEpLS6hduw7NmjfP6d+v38tDh146ql+//oYKh8Ptn3zqqa8++fjjpgsXLoxxmJOA9zMBOnXqRKfOnRf07dMntGnTpoczMzNbr1u//rwvxo07cdasWeA4QoV6ZVEajZB2zgPkZR0N+4LJ+ju8sCptYXXw7XORRJjmX3gvB/g5dYBakfUUf3krkXA4NiehIv5KOh5zjOp9zjnrOnfp8mtpWdn7SYHATZMnTQquWr3mmJ9+mEVefn4cmp9I782aNePSS/858qGHHhilXnjhhUceeuihO7ds2RLyae2vAn4i4jiON17JqFWrFjWysghHImzatIloNCpG+ZB+Oe2R2fRoik8eQTQa/d/RHv+//eVmrs8XIG3O0+T+Mb3KylOtFFFx1Xy9evVIT0sjLy+Pbdu3x5nCVEoppYyEhg9opZywbVsnnHCi/9lnn7nSaNas2dCfZ89u7ziOFscxJAGy7O0K0KbWWovYxaWlsiM3VwoKCgTHEa8riKrU+ABFIBggqfuNFPlqu2r+/xnk/7dq8tUd0Rg1mmBmzyASjbhJ2QrxLlNrrcEpLC52duTmSmlpqduuVGtDee1sE+H5IoIjokytdfb6ddKwYcPjdf369S8uLSvTxp9k1b0CfsNUKr4r2GUppRaHGsf0Jz+9HURL9920iqNd/38/JHcPsLl3u+0lipx9LGhWYEcIpx1G2jHnu8laVOVuOI6DiOhEmhUwbPfz3XadAPSKFSvqmkuXLrWVUsaeSvc/OTGCwnZsarU6gcJWg1wMzv4gN/0pu4aE///21/gAie/C8O2Zj1ORvhzLFZpWeN/AploTDZVS3Kof9aP5bP75MxylqkT2yl7STuz4TZs2YaalpRleck/vY5o53ozAEgcToWbrkynpfC1lEdut2d4nJ9GtbWDFd7Dxlz2qB/z/rRo3bYDaA6CF4dsz07ncMRpCeZDeENoNcJs07Mur1YqS0lJUm0uobwTZ8tMHWCIYXtmBVGTmvSA+rbVq3rz5VrNr165jv/jii/5bt2yxjSra4FQ0nRK/Vx632QgmkJZVm0DbcylreS5lEatyKehe4f2TYNsy+PGF/yfW/+Utsyk07wGR4n0yw5WG4nAEq/WF1MloTOi3MRRtWoXldX/RqEpQ+J0mO1WW50YdxznyyCONSy655B5z4MCBt3/11VdHfzpmTFOUcthNd0Ll9YyK6QQL8AWSSKnXAtWoM6GG3chNqosTLnWTnvsTXlQGlGyL94ba04KrxJ5YWqt4Azonwe40vM4ZIlKuv5NSqtxx+7oZWpeTmPtzTuX2mqryXIZhlAuoxJ4hXo8j7LZGfHfXjK1Flc8Xv66z75ZvLH8Rytt/GJCCUFkxW+t0I+3UDtTdOp/S1bOIbF1BqCgvDmhUgCUu4m1X/WAEHK210bZt2z969OjxjpmUlLRq7NixIxb9/vt7S//4w/IKnyrAMQXlC5J2zAACWY1xrAiG6YNgOgU6k3BGQ0psw7UnI9WY64gV1sScuz1MdGut0VpjWZYX0aMcY9hWtBIB2rZV7jjb3nfMmF2NkBoR3O6BFaSc4zjYllP+s4Rn2N9rSoLQSBQk7vo51ZvkrA7TWWucSDEFKkBBvZ4kNToVs3QrmXmr8EnYE9YKn1VC/m+fU7JjE0aFBoNKKSzHcZo0bqzPOuech5VSUXP06NFGv379PlmyZMmIEffdd3glfyTWK8qfTKRlb/LMTLe9vuxM/VMW3tkfqloTgXsv+Xw+H5FIBMdxaNiwIcOHD2fJkiWMHTuWzZs3A3DbbbcRCoX47rvvWL58ObZt07FjR4444gg+++wzIpHIPrwfl2g7derEHXfcQUlJCSJCKBRi8uTJjB07FlXFC6lKuscIMxgMcv/999OwYUNKS0vx+/289957fPfddwQCAa6//npmzZrFvHnzsCyLXr160bdvX+bMmcPiJUspLipk69at7NixwxMC9h5p3wYNGpCcnMzKlSsrHePz+ejfvz8rVqxg5cqVFBYW7vI5/gq8HDgQLaUsAhhZUPeEBG2uyPAr1PJpCJuqSqo6iJitWrdePOSiiz669OKLlVm7dm2llIpu2rTpgSmTJ78zddo0x2sTWQ57JGX5ZGyaQajRmTjh4oRu517Dt78wWxt7QaZp8uabb1KzZk02b97MKaecQr169Vi3bh1NmjTBcRyaNWvG+eefTzQapUmTJpSUlKC15tJLL6VJkybMnTuX1157jffee49wOFzpOhXNmkSiFhHq1q1LDKsGsHnzZp599tm42VJuxILjYBhGJRMstvYlJSWcccYZtG/fHoC5c+dimiZHHnkkXbt25YknniAajbJixQpefPFFjjnmGK644gqGDRsGwOTJkxk+fDjbt2/Htu34ve/KdIrd46uvvkqPHj2YOHEiP/zwA7Nnz+b333+nqKgIx3F4+eWX2bZtG3369KGoqOjQYZDEgjqFK8ijkbi2UmYSzto5lGz8A6NCJaKnPaymhx1m/utf//pEKWW/+uqrptmjR49YS/sPTz/jjPtmzprVQlwbQSf0wcNyhNJFX5LW8ETyjeC+O+AHcLNtmzZt2tCpUycA3nrrLRYuXMikSZNYtWoVP/74Ix07dsS2bXJzc3nxxRfJyMigSZMmXHPNNdi2zbHHHsuaNWv46KOP4pokMZHkmm2Vt9jn4XAY27bj/YDXrVvH8uXLK4UbRQSfz+ciDBIYTEQ4/vjjadasGdFotJzkr127Nh9++GHcBIxEIvj9fvLz8/nhhx8YPHhw/NqO43Dvvfcyd+5ckpOTadq0KUuWLNm13+Sd89RTT6VXr16Ypkn//v3p378/H3zwAQ8/8ihLlyzGtm1++uknNmzYwLJly8r5RxyKGcUE7eHTglo92Q0rV+iC4sXRzHP79NH9+/f/HJCrrrrK1kop8bonWq1atTqrfv36ZVbFLoZuI2BKtq0nsGn2/ncpOYBbSUkJtm0TjUZp164dQ4cO5ZVXXuHJJ5/k+eefp27dutxxxx0sXbqUrKwsjjnmGLp3747P54tL848//jiuWSRhLZo1a8Y777zDDTfcQLdu3ahduzaZmZlkZmZSs2ZN0tPTSUpKwjCM+J6UlESdOnXIzMwkKyuLzMxM6tSpw4MPPsicOXO44YYbSE1NLRcsiGkU0zTx+XxorTEMg9zcXK688kry8/NJT0/H7/fz+eef07NnT7Kzs2nXrh2GYeDz+fj888+ZPXs2mZmZvP/++8yePZuXX36ZI444okptBpCamspjjz2GaZqUlbn1Fs8//zwXX3wxS5csjjPDBx98wJVXXsk999yzs1eyaR66zCIOGEHSClcQzv7FFewVtQc4NWrU0J07d35IKbVo9OjRhlIqPt0n3iLymmuuWfraa6+11iLe+IwKyNw6zbDOeIwyW+1HjmPPEJusnQnTH62E2Nxd5GrmzJmcdJLbzv+jjz5iw4YNbNmyhWnTptGrVy+UUvTt25f27dvzxRdf8Pzzz9O4cWM++uijOKGcddZZfPvtt/j9fiKRSJxo27Zty+LFiwEIhUIsX76cqVOnxk2lUChEgwYNuOiii+L3tX79ej744AOSkpLcSsFwmMMPP5x+/frF7/+PP/7gjjvu4Msvv6z0bD/++CMnnHACAF999RULFy7kjjvuwDRNxo0bx9y5cxk3bhytWrXi888/x7ZttNa89957bN26le7du9OlS5f4+X744QeuvPJKli5dGn8u0zSxLIvHH3+c2267La6ZvvnmG/r160ckEsE0zbh5lpKSws8//0zbtm0ZPXo0t912G+vWrSvnP+3OlCsXxep8ObTrV73BHSp3p0xKTiX40+PkL53utm1KuDetlBMV0e3atfv9jz/+ONK2bR2DCsQyQTJy5Ehz1KhR9uzZsx+a8/PP785fsKCCL+KgUZTkrKH29vlE63bDCpfs02yKas9paY3P5yMzM5PCwkJs20ZEaN++Pe3bt6ekpIQffviBZs2accUVV8Sl3tixY2nSpAknnngilmXFCSY3N5dgMEgoFConFW3bpqioiJSUFILBILVr1+app56ipKQE0zSJRCJ0PekkLrroorjm2bZtG0899ZTb5cUwCIfDnHvuufTp0ydOzIZhxAls4MCBnHDCCZSUlOD3+2nSpAm2bRMOhzn99NPp3bs3AKtXr6a4uJiHHnqIW265hezs7Lif8fjjj/PII4/w7LPP0qVLF0KhEIFAgIceeoinn3467lslMsc555zD9ddfj23b+P1+xowZE1+r1NRUiouL4056cXExI0aMYMyYMQwaNIgePXrw+uuv8+abb7JmzZoDGojZJ2FrBknKX07pyh+9JpmVtIfdoH59NXTo0I9uvfVW7fFCpFzjuFGjRtkAxx133IddjjtuuXZnDTqVQYgQWToeZYe8GoO/OnDh2ug1a9Xm448/platWhiGgWmabN26lcGDBzNq1CiuuOIKmjdvzg033MArr7zC1q1bCQaDrFq1ijVr1sRNLBHh3nvvZfr06Zx22mlxez7RSY+ZXpZlUVBQQG5uLjk5OeTn5xMOhSqZL3l5eezYsYOcnBwKCgooLi6Oh6INw2Dt2rX8+uuvACxdupRJkyYxceJEvvvuO/r06cPxxx/PDz/8QDAYpKioiDvuuIMbbriBl156iaOPPpohQ4ZwxBFHYBgGX3/9NSNHjiQ/P5+srCwcx8Hn86GUYtGiReTl5cXNJ8MwsCyLjh078uqrrxIMBjEMgyeeeIKLL76YwsJCrrrqKn7++WduuukmWrZsGfeZPv30U15//XUA6tSpw913382cOXN48803Offcc2nRogXBYHDPQ/kHcDN9JrJyEuFotNJgJk/bGcd26RK59dZbv1JKOSNHjrSq6qwoI0aMMJRS9imnnPJA8+bNsUSc8r6Ig1aK4nWLSNs2D+1LQv3VvogIp5xyCu++8zbdu3cnMzOTjz76iE8++YQ1a9YwYMAATj/9dLzJUiQlJbFlyxbeeustmjdvzimnnELjxo158803+eCDD1i7di3nnHMOXbp0YdKkSbzwwgtkZWWVs9UTIz5+vx/DMAgEAnH7v+IL+LNjAoFA/LNFixYxbdo0SkpKWLFiBZs3b+bWW2/l9NNPZ8uWLVx99dXUrFmTJ554grPOOovs7Gzq1atHcnIyGzduZMOGDZSVldGgQQO6dOkSZ8JNmzbxww8/xJ8h5pS3aNGCsWPH0qBBA1asWEGfPn24/fbbiUQi1KhRg+uvv562bdvyzDPP8NNPP/H555/TrVs3lFLceOONfPTRR3HtWqtWLS677DLGjRvHI488wmGHHVZp3aruTqMPoO8RwJ+7gsiyaZV7CHsViJmZmfrEE0/8WCm1aMSIEWZiD4ZyYBtPi6gBAwZ89M4779y+ctWqDhWz6wqFJUL093H4659AKB5LPrimVsw0uPzyy+OSDGDKlClcc801lfITMfMgZjKFw2FM0+TWW2/lhBNO4PHHH2fcuHEsWbKEkpISfvzxR+bNm8fs2bN3CXqzbZv8/Hxs245HmgoKCipFt2ISO3ZMYWFhJXBcYnb8sMMO4/jjj+fMM8/k3HPPZc2a1QwfPpzs7GwuvfRSzjjjDACGDx9Ohw4d6NevH6NHj2bkyJHMmDGDZ599lmbNmlG3bl0sy8I0Tb788ks2bNgQD0TYtk3jxo2ZMGECdevW5YknnuDpp59my5Yt8ejatddeS6tWrQiHw/j9fmrWrMmKlSspKSnB5/MRCoW45JJL2Lp1K9dddx0A06dPZ+TIkUybNm3PwIJiHVA6Cfr9BFeNJy9cWmkygHY7MOoOHTqEb7/99gfuuOMOtWTJEtldVxN59dVXfUop6/NPP31/yZIlj65Zs8Y2lNo5bCbmi2xZSc28JUQy2uNESw9MrUcCbGIX4w7YvHkzOTk5JCUl8csvv/DKK69gGAaXX345RxxxBOFwOG4SFRUVuYN1LItgMEifPn3o2LEjAGPHjuWXX37hjTfe4OOPP2br1q1VhnRjJpeIkJKSwu23305paWncB2nZsmW542vWrMnNN98cz9hHIhFat25djqkSCSj2Wfv27WnatCk333wzX3z5Fd1O6krDhg058cQTycnJ4f777+ett97ivPPO46effuLpp5/Gtm3Wr1/Piy++yJYtW+KSu7i4mGeeeaZc9Oqkk07ihRdeYMKECbzwwgvxpGCMOZo3b8HNN99MNBolEAhQXFzMtddey7vvvltpTW6++WbGjh3LueeeyyOPPEJubu5e5EbUgesdoP2kFq2mdPXsnRnvCtojLTXVPPbYYz82DGPViBEjzFGjRlm7bftz1VVX2cOGDZO+5503fvLUqaNeeukln9LlQYoohTgW6o8v8B3XmvCB7Tq2y/oUgPHjx3P00UeTlZXF0qVL4/f51ltvlbOBDcPgxBNPxHEcysrKeOSRR+jYsSPLly9n8eLF/Pbbb8yePZtly5Zx1FFH8c0335SHp9g2SimSk5PjWigQCPDrr79SVFSEaZpx+zxxi0aj/Prrr3EHOhqNxv2k2LlN04xru759+3LiiSfy008/xTVhx44deeedd+LnnDhxIuvWreOaa66hUaNG/P777zRu3Jh169bx8ccf89hjj8UDFaZp8txzz7F8+fJ4TkVrTe3atbnsssv45ZdfykWfYs/59DNPx03LZcuWcfXVVzNt2jS01vTr1w/TNJkwYUJcG86cOZOZM2dW0tp/ZWjX8Ceh184lVFpUWXsAURHdslWrkoceeuiBp59+upL2qJJBlFKOZ4ctHjdu3CffffvtpatXr7Y8p73caK/CNfNJabWUSGYHsMqqv52MSDk82K5CvDk5OWzZsiXuZMakfCQSiUuytLQ0XnnlFRo2bIhlWZSUlHDJJZfw448/smXLFkpLS6lTpw5fffUVXbp0Yfz48dx///3Mnz8/fq1wOMzixYsREZYuXcpnn30WZ6RdbUVFRUydOrXcZ4WFhdStW5doNMqGDRv47rvv4olFy7JISUmhRYsWvPDCCzRu3DjuHMcc+65du5Kens5PP/3ElClTWL16NZs3b8ZxHCZOnMi9995LcnIySinGjBnDqFGj8Pv9WJbloq9tm88//7ycAEgUPI888gh9zj0XgHfeeYd77rmHDRs2EAgEsG2btWvX8tFHH/HEE0/w6aef8v777/Prr7/Gw937g2Orvrp1H8HSjZQt/S4+974iKNFnmmrQoEEbatWqtcqbXGDvUWfFdu3aCaD79Okz6rnnnjtx5apVLQytJbG01lCKcCRK+qqJ+I47ikhUql9bqj8PBYoIQ4YMoWPHjpSVlZVzCGPSMmZipaamxiV3dnY2hx12GG3atCEQCGBZFs2bNyc1NZU5c+bQokULnnrqKW688UYWLFiA1prVq1fTqVOncpoipk1ihJGamlopBB0MBssx68KFC+NwkHLhRsti5syZ/Pe//6VmzZpVVcehlOLBBx/kxRdfrLQWfr+fO++8M34PMV+jYcOGrF27tlzGPt4mpwIx33333dx5550sWrSIO++8k/Hjx5cTEADz58/nxBNPZP78+dx8881cf/31jB07lttvv53s7Oy/XoM4DiqYStKqb8jL3VJZe3iQ9u5du5pDhgx56I477lDe/PfoHjHIoEGD7IEDB/qVUmtuueWW/yxetOip7du3R7RS/p2wC0+LrPqJ9LYr2RFsjthl1RyR2DOO++KLL5g0aZLbbNpjEKUUaWlphEIhCgsL8fv9DBo0iBo1aiAiFBQU8O6775YzHcPhMGVlZXFTJBgMlssZxEymmC2fSGAxbFVVhBH7PMYgib5AYlLNMAzy8vK45ZZbuOmmm3j33XeZN28eKMU348fHCT+W5ff7/XHUQFZWFm+++Sb9+vUjHA6Tn59P3bp1ueCCC+jevTtPP/10PHmYKFwCgQD169enZs2aXHXVVVx55ZV8+umnvPLKK+Tm5tKrV694nik5OZmkpCTq169PUlISq1evpmHDhmitGTRoEB06dKB///4sW7bsL8RnudojLbyN4l+/dMNHFe7DEbEMrc1IJPJmkyZN3rMsy6iKOXbbm3f06NGWR6HfZWdnP/jZZ58FjAq+iKEUoXCE9BXf4TvmOiLWX4NZzM3NJTc3t9Lnl156Ke3ataN+/fqUlJRQq1atOEFHIhHWr1//p7CVXWXt/+zlx47Z1STgqn4f03gffvgh27Zto2HDhhx55JHUqFkTn88X/z7GjKFQCICzzz6bN954g3r16jF16lTuv/9+CgoKmDx5MjVq1KB+/fo88cQT3HfffYwbN47nnnuOBQsWxJ/n+eef5+yzz44HEbp06UKvXr0qacPYmvz2228sWrSIxx9/nO3bt3PeeedRVlZGmzZtePTRR+nfv39cEPwpk1R3cMdxMJPSSVo9maKibbvSHnJMx468/PLLE70ckB42bJi9VwyilHJGjx5tDBo0aPHTTz/9yffffz+0ID+/nC8SGxFcuHwWusXZkNwQnMg+V+/uD5q3qu2DDz6gWbNm3HfffZVMmt9//z0eWdqdOVDxBe+JVEw0YVJSUvby/braZuHChdi2zX333UfXrl3LHbN69WoAOnTowL333kvPnj2ZM2cOb7/9Np999ln8eQYMGMD7779PgwYNAJg1axaTJ09m69at8cx+KBTi4Ycf5rTTTiMpKSmevQfigMTs7Gx+++03fv31V9auXRvP+oNbtz1gwACSkpJi5jl+v59QhYTpLjcjUM3aw8QMbaNs2UTPMK/0/hytte+EE05YdvTRR4/1fI/oPnV3X7x4sQDq5ptvfuDrr78+//vvv/ebWosd90UErTSRsiJqrPkO++h/ES0LH2z+2CXR2rbNihUruOOOOzj99NOpWbMmGzdujDuyMQlfnaZATMIbhkFOTg6ffPJJ3Czbm+ts3LiRjRs3smjRIpYvX47P52Pz5s189tln+P1+HnzwQdq0acP8+fO59957WbZsWaV7mDp1KieeeCJvvPEG27Zt48ILL6y0PoZhMHv2bB588EGGDRvGxIkT+fnnn1m+fDm//PILiZ00Kz6n1prffvuNZ555hkGDBmFZFo899lgconPQ/RBxUP5UMjdMZ/uWVRhUkfcQcdoccYQ+++yzH1RKWV6zdnufjfzRo0cbF1xwgX3bbbf995VXXvlnSXGxpUR2RrSUwhEIJCURPPd5CsxaiET2z9aKgRWzf4BpD1c5vXRvtIvf76dLly5EohbZa9ewZcuWA1aTUrdePU7p0YOikhL+WLq0yqKjvSl7NQyD7t17UFZWGo9WderUibKysnLw9apKhmNEGgwGMU2T4uJiTNOMh4ATtW8sEbhp06Yq7yN2XEWzMfbcDRs2xHGceFHaHpfcnnAdtP4HhIv2038VEE2WT9Df3caOrWsrNZTTWjtRx9H9+vVbOHbs2I7etDTZr/kgixcvFsdx1KOPPvrAzz//fP60adMCvsSIljdqLVRWSmb2t5S1+SfhsvAhAWKMvdBwOByP0VesvahuLbZ1yxY++vjjP60a3JPzxYhx8uRJ5c6XGHreXRFULHQc81VikbKq7jscDrNp06Zyde2xc/6ZCaqUYuPGjfv1vPvvewhGMInA5mls27rWK6et3LO3WbNm+oILL3xbKeVMnTrV7Nmzp7VfU25HjRrljB49Wmut13Tu3PmTjPR0wxaxE+3L2NTVspU/YoS2e72S5C9B9SbuiUTk9/vx+/3lQIKmacbrGGL/HzveNM1yuKXYMbHPYr9NvEbsN7HrxX5X0RZPvJbWOv67xL8Tr+vz+crdZ2KNSFVlvInPFm+pmbAusdyHUip+3li5ciwyF2OuirmSRMBm4ud+vz9+Pf6ictughIgs/w7bg0RVMRHNOPW008oGDRgwEaBHjx5OtYyBXrx4sYiIeuKJJx448qijSp2KQ9i9gqri7ZvwrZlUfl74QXTUYw5uYlg1ZmtHIpF4rbplWeX2WL4gJl1jf8dedoxgEk2T2G8T7fnERFwkEonDSarCcMV+G7ufmBaI/Z1IqNFoNH6flmURjUbL3XPFSsXY57HvYudOfI7ECsmYWRaNRuOZ9Nh5Yv9WPH/F80QikV1WWx4U38OXRErOAoqzF8ZH01XUHvXq1tWn9Oz5iVJqcawgqlqGeE6fPl0GDhxonH/++bnHH3/84StXrjzGdlenXHMHBzCLN+M7vAdRAvsxj9BrGlew3i2a+pNoSOyFtm7dmjvvvJPLLvsnW7dujUdbzjzzTIYMGUL79u3ZunUrV1xxBaeffjonnXQSp5xyCqZp0qtXL7p27crPP//MBRdcQN++fVm8eDGhUIhLL72U4cOHc/jhhzNv3jwcx+Gmm26iU6dO8QzyRRddRL9+/ViwYAGRSIR//vOfDB8+nObNW/DLLwvijjrAhRdeyMCBA1mwYAEdOnTg+uuvZ9OmTXTpchxDhw5l2bJlFBYWct555zFy5Eg6d+7ML7/8QiQS4ZZbbuHYY49lwYIF9OnTh8GDB5OdnU1+fn5cug8ePJgrr7ySI444gqVLlxKJREhLS+OWW27huuuuIxAI8Pvvv9OhQwduvPHGeA3MbbfdRps2bZg3bx7Jycnce++9DBs2DBHhjz/+QClFIBBg+PDhXH/99aSkpPDbb7/RsGFDbr31VjIyMuI5kD3D2Qk07gK1WnrjItQ+58sCysJc8DrFeVu9KVuS2IZJbBFOO+OM8IMPPnjBqFGj8kePHs2oUaOqT4qPGDFCA3rt2rXNjjjiiDzANpVyDJDYbiotGqTmSZeLOfQb4YKPhQvH7P0++BPh0vFCj+HeKFm1y+awWmsBpHbt2vLHH39IbCsrK5Nju3QRQCZOnCgiIo7jyAUXXCD5+fmSuD399NOyceNGKSkpEaWUTJ48WUREjjjiCLnuuuvKHfvf//5XkpOTpaSkRHJyciQlJUUAmTNnjoiI1KhRQ6699loREbEsS0RE3nnnHdFai1JKtNYyY8YMERFp1qyZ3HzzzSIictHFF8vbb78jIiJt2rSRf/zjH/F7FhGZMGGC1K1bV4qKiqSoqEiSk5Nl3LhxIiJy+umnx9fjnnvuERGRlStXiojImDFjBJDPPvus3PnOOussGTx4sIiIPPHEE9K0aVMREVm1apWYpinffPNNuecePHiwAPLJJ5+UO88VV1whnTt3FhGR0aNHl3snu92Vd8wJ1wlDv3Hf+T7SihoyXmqefa8EFKKVkvI0qcTQKpqZkSEPPPTwW1rrSmMG99vEivkigLRq1WrNhRdeuME0TSUVhiMK7vivyPLvSZNit+HbAfZFYtKqZ8+etG7dmscff5wBAwYQDAa51gP71alTh7Vr1xIOh1FKxTWFZVkMHjyYt956C6VUvD1OrK49NTWVf/7znxQUFNClSxdmz57NxRdfTLt27di0aRNFRUVx86agoCBeE3HVVVdRUFDAsccey4wZMxgyZAjNmzePm07FxcVxMyUUCmFZFqGyUoqKCrEsi+TkZK677jrC4TDHHXccY8eOpVevXhx99NFs3LiRvLy8cudJbFPUv39/CgsLOfzww/nkk08455xz6N69O3379mXq1KlxSM7dd9+Nz+fDsqxy5uD69es5+eSTOeuss/j000856aSTsCyLoUOH0qZNGwYOHMjcuXM59thjyc3N5bLLLiM5ORnbtuNVhwe7MYOSCNHl3xORqn0P2xHVtl27vHuG33W/4zjKS19UL4MATJ061QiHw+qiiy56tHv37sp2ky7lwIWGUpRtW4POngVm0gH3RWIM0q5dO0SESZMm8fXXXzN37lxCoRAZGRm0adOGyZMnA3DssceyePFiCgsLMU2TOXPmsHHjRpKSkspB0JVS1K1bl3bt2rFo0SLmzp3LggUL8Pl8NG7cOF5nkVifIiLUr1+fww8/nF9//ZVffvmFr7/+msWLF5OWllYumBBL0sXOo9TOQEHjxo055phjWLlyJXPnzuXDDz9kzpw58dpwwzAoKSkhGo2WCxyAC233+XwceeSR3HrrrfTr148OHTqgteb777/nt99+Y9KkSWzdupVAIBBv0FBWVhaPiDVq1AgRYcqUKfzwww9kZ2fTtGlT2rVrh1KKiRMnMn/+fDZs2EDTpk1JS0srh04+qM0YzCApBasIZ8/xBumU9z1sESc5Odm47LLLtvn9/jUiQuKQzmplkJ49e1pKKdW8efMPReR1BT6R8hUvbntHcP74klRKdtPksXoZpH79+iiliEQihMNhunXrxrXXXkubNm3w+/2sXLmSLVu20KpVq3IvMyUlhUAgQCQSoU6dOrz//vt07tyZ0tLSeARp+/btaK3Jz89HRMjMzNxlWDUQCJCUlMTmzZvRWvPss89y9NFH403vKudQv/baa1x55ZXlQI8kNGjbvHkzDRs2JBqNcu+997Ju3ToMw6BGjRp88MEHdO/evdJvP/zwQ5KSkvj+++859dRT+fbbb+MFWzEM1wUXXMCAAQPi9zJw4EDeeOON+P3FkMCxCFc4HMbn88WrHvPz89FaU1paSmpqaqUKyYPHIAqfBnPZl0QiURdWUkF7OCKqffv2Zf379x8QiUTUyJEj1QGdkz516lStlLIWLFgw/uqrr75izpw54kvImooIptLkb1lL5oafMBufhhUpOuC1xzGCj91HDGTYqlUrAGbMmEG3bt1o37593LxJRMk6jkNSUhKnnXYatWrVijdEi0WdEhNrVbXMSYykJf6mYo1IIoMcd9xxcShKVaHgoqIievXqFSfegQMHUlRURNOmTTnjjDPIyMioFOb+z3/+g1KKJ554grfffpvk5GTy3VFj8evHGCZ2zRYtWsThKDHmrCqnkVjPHYuAuSFi/aewnwOTNU8hNX8xpctnePfqVAQl2n6fz2zcuPG7NWrU+D1xYO0B0SAxLSIiqmPHjuN79Oy5VGvtq9TcIeaJrZxIQIX2NFi2Xwm6vLw8RCSef7jrrrs477zz4hV+/fr1o379+tSqVYuaNWuWI9wYqnXDhg20a9eOqVOnkpqaGg+RpqWllfs3BquvKikWC4NmZGQgIpx++uncd999NGvWrBIBnXHGGdx///3lKgkTCbNmzZqMGzeO//znP/F78fv9bN++naOPPppx48aVEwpaa+rVq89rr73GmWeeyY4dO7jjjjto06ZNvFGdiPCvf/2Lyy67LH7vL7zwAj179oxfO+ZbRaPRck3zIpFQHMMVq6gsKyvD8nodH+wkYUDbBNbPICzevPoKwsIWkeOOP16ef/75bwHdo0ePvab3fcrtjxw50lBKWX379Hm40zHHiCViJ47AEq+5Q9nm5aTmLnZHGRzg5g5r1qxBKUX9+vU57LDDePjhhxkyZEicQW688UY6dOhAMBikQ4cOhEKhclovRtg7duyImyIFBQVs2rSJ5s2bA9C4cWOUUmzevBnTNONdFGNEGnOcc3JyaNu2LQCXX345o0aNonbtOuWy+I7jsH37dgoLCyuOvKOwsJD169fTunVrduzYwYYNG1BKxQGAoVCIrVu3lnuGmNaZOXMGkydP5ocffmD69Ok0adIk3j83xqQPPfQQd999d/x60WiU7du3x89VXFyMUooGDRpgmib169dnx44dbNmyFaUURx55JABZWVnk5ORQWlpaDl18UCDtRgB/wWoKlk1HewGiiqBE0zB8p59++tIGDRp8DTh/ljWvNgbx6nbVCSec8FGnY49dqpTyVYxoaRThaJTQr5+SpO19c0PKVRTuvvT2xx9/RER45JFH4nXT3333HccddxybNm3i6KOPZtSoURiGQcNGjdEJWe5YUVOsnDYQCMRGXDNhwgRatGjB+PHj6d27N4sWLWLZsmWkpqbStGlTZs2axbBhw+JNINasWcO0adNo3rw5X3/9NX369OH3339n0aJF8fuNZfT9fj8Bv9+19z0bXynFpk2b+PLLL6lbty5ffvklt9xyC9u3b2f16tVkZGTEUbdJSUnlUAPhcJiFCxfSo0cPHnzwQU477TS2bt3Kxx9/THZ2NkOHDuWbb76J146UlJTEcxuxe6pRowYzZ84kJyeHm266iS+//JKsrCwmTZrEvHnzWLt2LQMHDuSbb76hadOmTJkyJS5Qzj33XGbPnk3fvn2rrFasTki74Qvg3/ADoZJi18Sr0CfZErE7de4s55133iNKKWvEiBHmvlxK70dexFBKOef27v1wixYtqtQihlKUblpMyo7fwXdg2pXGJPcvv/wST3q1bt2aRx99lDFjxlBWVsbMmTNZunQp33//PevXr6dJ40asy85mzZo1hMNhotEoy5YtY/ny5TiOw7p161i9ejWhUIgHHniAmTNn0r17dxYvXsxll11GTk4Oy5YtY+PGjTRv3px69eqxevVqVq9ejWVZ3HPPPXz77bd069aN3377jcsvv5zS0pK4ebV+/Xqys7MJhULkFRSwdetWioqKydm2jY0bNiAiPPvss3z66af06NGDnJwchg4dyqpVq1i3bl0cubtu3TrWrVtXzqe47bbbGD9+PDfeeCMrV67kyiuvZMOGDVx+xZUsX76cE044gXHjxvHiiy9SXFzM5s2b2bp1K5FIhFWrVrFhwwa2bt3K5ZdfzrZt2zj55JP5+uuveeGFF+JdTJYtW0b37t2ZNm0ajzzyCKWlpaxcuZKysjJatmwZh74fuIIoP2mhLYT/mFy5lU8M0q6U7/TTT1/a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';
+const CREST_SVG='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 3 7 11v19c0 15 10 26 25 31 15-5 25-16 25-31V11z" fill="#0a2a66"/><path d="M32 3 7 11v19c0 15 10 26 25 31 15-5 25-16 25-31V11z" fill="none" stroke="#f5b800" stroke-width="2.5"/><path d="M32 8v50" stroke="#fff" stroke-width="1.5" opacity=".35"/><path d="M14 28c6-3 12-2 18 2 6-4 12-5 18-2v14c-6-3-12-2-18 2-6-4-12-5-18-2z" fill="#fff"/><path d="M32 30v14" stroke="#0a2a66" stroke-width="1.5"/><path d="M32 24c-4-3-4-8 0-13 4 5 4 10 0 13z" fill="#d7263d"/><path d="M32 22c-2-2-2-5 0-8 2 3 2 6 0 8z" fill="#f5b800"/><path d="M18 50h28" stroke="#0aa5d8" stroke-width="3" stroke-linecap="round"/></svg>';
+document.querySelectorAll('[data-logo]').forEach(function(e){e.innerHTML=LOGO_URL?'<img alt="Logo" src="'+LOGO_URL+'">':CREST_SVG;});
+
+const ICON={
+ planner:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M7 14l2 2 4-4"/></svg>',
+ dashboard:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ generate:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+ lessons:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6M9 12h6"/></svg>',
+ materials:'<svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>',
+ rpt:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 14h3M13 14h3M8 17h3"/></svg>',
+ curriculum:'<svg viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5"/></svg>',
+ importer:'<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>',
+ settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+
+const PAGES=[['dashboard','Dashboard'],['generate','AI Generator'],['lessons','Lesson Management'],['materials','Materials'],['planner','Weekly Planner'],['appsheet','AppSheet'],['rpt','RPT Manager'],['curriculum','Curriculum'],['importer','Document Importer'],['settings','Settings']];
+const FORMS=[1,2,3,4,5];
+const LH=['LessonID','Week','Subject','Topic','SK','SP','SK2','SP2','Objective','SuccessCriteria','Activities','Reflection','Language'];
+let S={user:{},subjects:[],isAdmin:false}, polling=false;
+/* Generator state */
+let G={mode:'rpt',rows:[],pending:0,std:[],sel:{},wk:{},parts:[2,2,1],split:false,loaded:0,job:null,topics:[]};
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function api(fn,...a){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error((e&&e.message)||String(e)))) [fn](...a));}
+function toast(m,bad){const t=$('toast');t.textContent=m;t.style.display='block';t.style.background=bad?'#b3261e':'';t.style.color=bad?'#fff':'';t.style.borderLeftColor=bad?'#ffb4ab':'';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',bad?7000:3500);}
+async function guard(fn){try{return await fn();}catch(e){toast(e.message,true);}}
+function opt(list,sel,blank){return (blank!==undefined?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>`<option ${String(x)===String(sel)?'selected':''}>${esc(x)}</option>`).join('');}
+function showModal(html){$('box').innerHTML=html;$('modal').classList.add('on');}
+function closeModal(){$('modal').classList.remove('on');}
+$('modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal();});
+function tag(s){const c={Approved:'ok',Draft:'warn',Legacy:'',Pending:'warn',Failed:'bad',Done:'ok',Running:'warn',Paused:'bad',Cancelled:'bad',Y:'ok',N:'bad',OK:'ok',FAILED:'bad',REJECTED:'bad',RETRY:'warn'}[s]||'';return `<span class="tag ${c}">${esc(s)}</span>`;}
+
+async function init(){
+  const b=await guard(()=>api('bootstrap'));
+  if(!b){$('main').innerHTML='<div class="card err">Could not start. Check access and deployment.</div>';return;}
+  if(b.needsSetup){$('main').innerHTML='<div class="card"><h1>Setup needed</h1><p>Open the spreadsheet and run <b>e-RPH &gt; Set up / repair supporting sheets</b>, then reload this page.</p></div>';return;}
+  S.user=b.user;S.subjects=b.subjects;S.isAdmin=b.user.role==='admin';S.schema=b.schema;S.ai=b.ai;S.periodMin=b.periodMin||40;
+  $('who').textContent=(b.user.name||b.user.email)+' ('+b.user.role+')';
+  $('avatar').textContent=String(b.user.name||b.user.email||'?').trim().charAt(0).toUpperCase();
+  $('nav').innerHTML=PAGES.map(p=>`<a data-p="${p[0]}" onclick="go('${p[0]}')">${ICON[p[0]]||''}<span>${p[1]}</span></a>`).join('');
+  go(location.hash.slice(1)||'dashboard');
+}
+function go(p){if(!PAGES.some(x=>x[0]===p))p='dashboard';location.hash=p;document.body.classList.remove('nav-open');window.scrollTo(0,0);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));$('main').innerHTML='<div class="mut">Loading...</div>';window['pg_'+p]().catch(e=>{if(on(p)){$('main').innerHTML=`<div class="card err">${esc(e.message)}</div>`;}});}
+function on(p){return location.hash==='#'+p;}
+
+/* ---------------- Dashboard ---------------- */
+async function pg_dashboard(){
+  const d=await api('getDashboard');if(!on('dashboard'))return;
+  const list=o=>Object.keys(o).sort().map(k=>`<tr><td>${esc(k)}</td><td>${o[k]}</td></tr>`).join('')||'<tr><td class="mut">None</td></tr>';
+  const weeks=Object.keys(d.weeks).sort((a,b)=>parseInt(a.slice(1))-parseInt(b.slice(1))).map(k=>{const w=d.weeks[k];return `<tr><td>${esc(k)}</td><td style="width:60%"><div class="bar"><i style="width:${Math.round(100*w.done/w.total)}%"></i></div></td><td>${w.done}/${w.total}</td></tr>`}).join('')||'<tr><td class="mut">No RPT yet</td></tr>';
+  $('main').innerHTML=`<h1>Dashboard</h1>
+  <div class="card ${d.schema.ok?'':'err'}">${d.schema.ok?'<span class="ok">&#10003;</span> ':'<b>&#9888;</b> '}${esc(d.schema.message)}</div>
+  <div class="grid g4">
+   <div class="card stat"><b>${d.total}</b><span>Total lessons</span></div>
+   <div class="card stat"><b>${d.byStatus.Approved||0}</b><span>Approved</span></div>
+   <div class="card stat"><b>${d.byStatus.Draft||0}</b><span>Drafts (generated)</span></div>
+   <div class="card stat"><b>${d.byStatus.Legacy||0}</b><span>Legacy / untouched</span></div>
+   <div class="card stat"><b>${d.rpt.generated}/${d.rpt.approved}</b><span>RPT rows with a lesson</span></div>
+   <div class="card stat"><b>${d.curriculum.approved}</b><span>Approved standards${d.curriculum.pending?` (+${d.curriculum.pending} pending)`:''}</span></div>
+   <div class="card stat"><b>${d.usageToday}/${d.dailyLimit}</b><span>AI requests today</span></div>
+   <div class="card stat"><b>${d.rpt.unverified}</b><span>RPT rows with unverified standards</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>Lessons by Form</h2><table>${list(d.byForm)}</table></div>
+   <div class="card"><h2>Lessons by subject</h2><table>${list(d.bySubject)}</table></div>
+   <div class="card"><h2>RPH progress by RPT week</h2><div class="wrap"><table>${weeks}</table></div></div>
+   <div class="card"><h2>Recent generation activity</h2><div class="wrap"><table>${d.logs.map(l=>`<tr><td class="small">${esc(l.Timestamp)}</td><td>${esc(l.LessonID||l.RPTID)}</td><td>${tag(l.Status)}</td><td class="small mut">${esc(l.Message)}</td></tr>`).join('')||'<tr><td class="mut">Nothing yet</td></tr>'}</table></div></div>
+  </div>
+  <button class="p" onclick="go('generate')">Generate lessons</button>`;
+}
+
+/* ---------------- Generator ---------------- */
+async function pg_generate(){
+  const jobs=await api('listJobs');if(!on('generate'))return;
+  let y={};try{y=JSON.parse(localStorage.getItem('gen')||'{}')||{};}catch(e){}
+  if(!G.loaded){G.loaded=1;try{const sv=JSON.parse(localStorage.getItem('genStruct')||'null');if(sv&&Array.isArray(sv.parts)){G.split=!!sv.split;const pp=sv.parts.map(Number).filter(n=>n>=1&&n<=4).slice(0,10);if(pp.length)G.parts=pp;}}catch(e){}}
+  $('main').innerHTML=`<h1>AI Lesson Generator</h1>
+  <div class="card"><h2>1. Class and topics</h2>
+   <div class="row">
+    <div><label>Academic year</label><input id="g_year" value="${esc(y.year||new Date().getFullYear())}" onchange="gcat()"></div>
+    <div><label>Form</label><select id="g_form" onchange="gcat()">${opt(FORMS,y.form||1)}</select></div>
+    <div><label>Subject</label><select id="g_subject" onchange="gcat()">${opt(S.subjects,y.subject||S.subjects[0])}</select></div>
+   </div>
+   <div class="row"><div class="fit">${[['rpt','Pick topics from my RPT'],['manual','Type a topic and choose SK / SP myself']].map(m=>`<label class="chk"><input type="radio" name="gm" ${m[0]===G.mode?'checked':''} onchange="G.mode='${m[0]}';gsrc();gcount()">${m[1]}</label>`).join('')}</div></div>
+   <div id="g_src" class="mut">Loading...</div>
+  </div>
+  <div class="card" id="g_struct"></div>
+  <div class="card"><h2>3. Generate</h2>
+   <div class="row"><div><label>Teacher instructions for these lessons (optional)</label><textarea id="g_note" style="min-height:60px"></textarea></div></div>
+   <div class="row"><label class="chk"><input type="checkbox" id="g_over"> Regenerate topics that already have lessons (keeps LessonID, saves previous version)</label></div>
+   <button onclick="gprev()">Preview</button> <button class="p" id="g_go" onclick="gstart()">Start generation</button> <span class="small mut" id="g_cnt"></span>
+   <div id="g_prev" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="g_job" style="display:none"></div>
+  <div class="card"><h2>Recent jobs</h2><table><tr><th>Job</th><th>Scope</th><th>Status</th><th>Done</th><th></th></tr>${jobs.map(j=>`<tr><td class="small">${esc(j.JobID)}</td><td>${esc(j.Scope)}</td><td>${tag(j.Status)}</td><td>${j.done}/${j.total}${j.failed?` <span class="err">(${j.failed} failed)</span>`:''}</td><td>${(j.Status==='Running'||j.Status==='Paused'||j.pending)&&j.Status!=='Cancelled'?`<button onclick="gwatch('${j.JobID}',${j.Status==='Paused'})">Open</button>`:''}</td></tr>`).join('')||'<tr><td class="mut">No jobs yet</td></tr>'}</table></div>`;
+  gstruct();gcat();
+}
+async function gcat(){
+  if(!$('g_year'))return;
+  const f={year:$('g_year').value.trim(),form:$('g_form').value,subject:$('g_subject').value};
+  try{localStorage.setItem('gen',JSON.stringify(f));}catch(e){}
+  $('g_src').innerHTML='Loading...';
+  const res=await Promise.all([guard(()=>api('genCatalog',f)),guard(()=>api('listStandards',f.form,f.subject)),guard(()=>api('listTopics',f.form,f.subject))]);
+  const c=res[0];
+  G.rows=(c&&c.rows)||[];G.pending=(c&&c.pending)||0;G.std=res[1]||[];G.topics=res[2]||[];G.sel={};G.wk={};
+  G.rows.forEach(r=>{G.wk[r.RPTID]=r.Week;});
+  gsrc();gcount();
+}
+function short(t){t=String(t||'');return t.length>110?t.slice(0,107)+'...':t;}
+function gcount(){const e=$('g_cnt');if(!e)return;const n=Object.keys(G.sel).filter(k=>G.sel[k]).length;e.textContent=G.mode==='rpt'?n+' topic(s) selected':'';}
+function gsrc(){
+  const el=$('g_src');if(!el)return;
+  if(G.mode==='manual'){el.innerHTML=gmanualHtml();gfillsk();return;}
+  const rows=G.rows;
+  const upload=`<details ${rows.length?'':'open'} style="margin-top:12px"><summary><b>Upload my RPT</b> (PDF, Word or Excel) - the AI extracts the topics and standards for you</summary>
+   <div class="row" style="margin-top:8px"><div><label>File</label><input type="file" id="g_file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv"></div>
+   <div class="fit"><label>Document language</label><select id="g_ulang">${opt(['BI','BM'],'BI')}</select></div>
+   <div class="fit"><button class="p" id="g_up" onclick="gupload()">Upload and extract</button></div></div>
+   <div id="g_upprog" class="small"></div>
+   <div class="small mut">Uses the year, form and subject chosen above. The RPT week is only a guide; you set the real teaching week for each topic.</div></details>`;
+  const pend=G.pending?`<div class="small err" style="margin-top:6px">${G.pending} RPT row(s) for this class are still Pending and hidden here. Approve them in RPT Manager.</div>`:'';
+  if(!rows.length){el.innerHTML=`<div class="mut" style="margin-top:8px">No RPT topics for this year, form and subject yet. Upload your RPT below, or switch to typing a topic yourself.</div>${pend}${upload}`;return;}
+  const anyBad=rows.some(r=>r.missing.length);
+  el.innerHTML=`<div class="row" style="margin-top:8px">
+    <div class="fit"><label>Select</label><button onclick="gselect('ready')">All ready topics</button> <button onclick="gselect('none')">Clear</button></div>
+    <div class="fit"><label>RPT weeks (from - to)</label><input id="g_w1" style="width:70px" placeholder="from"> <input id="g_w2" style="width:70px" placeholder="to"> <button onclick="gselrange()">Select</button></div>
+    <div class="fit"><label>Running behind? Teaching week = RPT week +</label><input id="g_shift" type="number" value="0" style="width:70px"> <button onclick="gshift()">Apply to all</button></div></div>
+   <div class="wrap"><table><tr><th></th><th>RPT week</th><th>Topic</th><th>SK / SP</th><th>Status</th><th>Your teaching week</th></tr>${rows.map(r=>{
+     const bad=r.missing.length,has=r.existing.length,id=esc(r.RPTID);
+     return `<tr><td><input type="checkbox" style="width:auto" ${bad?'disabled':''} ${G.sel[r.RPTID]?'checked':''} onchange="G.sel['${id}']=this.checked;gcount()"></td><td>${esc(r.Week)}</td><td>${esc(r.Topic)}</td><td class="small mut">${esc([r.SK,r.SP,r.SK2,r.SP2].filter(Boolean).join(' / '))}</td><td>${bad?`<span class="tag bad">Standard missing</span><div class="small err">${esc(r.missing.join('; '))}</div>`:has?`<span class="tag warn">${has} lesson(s) exist</span>`:'<span class="tag ok">Ready</span>'}</td><td><input style="width:90px" value="${esc(G.wk[r.RPTID])}" onchange="G.wk['${id}']=this.value.trim()"></td></tr>`;}).join('')}</table></div>
+   ${anyBad?'<div class="small mut" style="margin-top:6px">Topics with a missing standard cannot be generated yet: add or approve that standard in Curriculum, or fix the code in RPT Manager.</div>':''}${pend}${upload}`;
+}
+function gselect(w){G.rows.forEach(r=>{G.sel[r.RPTID]=(w==='ready')&&!r.missing.length&&!r.existing.length;});gsrc();gcount();}
+function gselrange(){
+  const a=parseFloat($('g_w1').value),b=parseFloat($('g_w2').value);if(isNaN(a))return toast('Enter the first week',true);
+  const hi=isNaN(b)?a:b;G.rows.forEach(r=>{const w=parseFloat(r.Week);if(!isNaN(w)&&w>=a&&w<=hi&&!r.missing.length)G.sel[r.RPTID]=true;});gsrc();gcount();
+}
+function gshift(){const d=parseInt($('g_shift').value,10)||0;G.rows.forEach(r=>{if(/^\d+$/.test(String(r.Week).trim()))G.wk[r.RPTID]=String(parseInt(r.Week,10)+d);});gsrc();gcount();toast('Teaching weeks set to RPT week '+(d>=0?'+':'')+d);}
+function gmanualHtml(){
+  if(!G.std.length)return `<div class="err" style="margin-top:8px">There are no <b>approved</b> standards for this form and subject. Standards imported from a DSKP arrive as <b>Pending</b>: open <b>Curriculum</b>, set Status to Pending, tick them (the box in the header selects all) and click <b>Approve selected</b>. Or upload your RPT, or ask the administrator to import the DSKP in Document Importer.</div>`;
+  const topicSel=`<select id="m_topic"><option value="">Choose a topic...</option>${G.topics.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`;
+  const topicNote=G.topics.length?'':`<div class="err small" style="margin-top:4px">Your Topic list is empty. Add topics in column A of the <b>Topic</b> sheet in your spreadsheet (the optional Form and Subject columns limit a topic to one class), then press Reload.</div>`;
+  return `<div class="row" style="margin-top:8px"><div><label>Topic (from your Topic sheet)</label>${topicSel}${topicNote}</div><div class="fit"><label>&nbsp;</label><button onclick="gtopics()">Reload topics</button></div><div class="fit"><label>Your teaching week</label><input id="m_week" style="width:100px"></div></div>
+   <div class="row"><div><label>SK (content standard)</label><select id="m_sk" onchange="gfillsp('m_sk','m_sp',0)"></select></div><div><label>SP (learning standard)</label><select id="m_sp" onchange="gpicksp('m_sk','m_sp',0)"></select></div></div>
+   <div class="row"><div><label>Second SK (optional)</label><select id="m_sk2" onchange="gfillsp('m_sk2','m_sp2',1)"></select></div><div><label>Second SP (optional)</label><select id="m_sp2" onchange="gpicksp('m_sk2','m_sp2',1)"></select></div></div>
+   <div class="small mut">Choosing an SP fills its SK automatically. Choosing an SK narrows the SP list; leave SK empty to see every SP.</div>`;
+}
+function gfillsk(){
+  if(!G.std.length||!$('m_sk'))return;
+  const sks=G.std.filter(s=>s.Type==='SK');
+  const o=b=>`<option value="">${b}</option>`+sks.map(s=>`<option value="${esc(s.Code)}">${esc(short(s.Text))}</option>`).join('');
+  $('m_sk').innerHTML=o('Choose SK...');$('m_sk2').innerHTML=o('(none)');gfillsp('m_sk','m_sp',0);gfillsp('m_sk2','m_sp2',1);
+}
+/* all SPs when no SK is chosen, otherwise only the SPs under that SK */
+function gfillsp(skId,spId,optional){
+  const sk=$(skId).value;
+  const sps=sk?G.std.filter(s=>s.Type==='SP'&&(String(s.ParentSK)===String(sk)||String(s.Code).indexOf(sk+'.')===0)):G.std.filter(s=>s.Type==='SP');
+  $(spId).innerHTML=(optional?'<option value="">(none)</option>':'<option value="">Choose SP...</option>')+sps.map(s=>`<option value="${esc(s.Code)}">${esc(short(s.Text))}</option>`).join('');
+}
+/* picking an SP selects its parent SK */
+function gpicksp(skId,spId,optional){
+  const code=$(spId).value;if(!code)return;
+  const s=G.std.find(x=>x.Type==='SP'&&x.Code===code);if(!s)return;
+  const parent=String(s.ParentSK||code.split('.').slice(0,2).join('.'));
+  if($(skId).value!==parent&&G.std.some(x=>x.Type==='SK'&&x.Code===parent)){$(skId).value=parent;gfillsp(skId,spId,optional);$(spId).value=code;}
+}
+async function gtopics(){const t=await guard(()=>api('listTopics',$('g_form').value,$('g_subject').value));if(t){G.topics=t;gsrc();toast(t.length+' topic(s) loaded');}}
+async function gupload(){
+  const f=$('g_file').files[0];if(!f)return toast('Choose a file',true);
+  const meta={type:'RPT',form:$('g_form').value,subject:$('g_subject').value,year:$('g_year').value.trim(),language:$('g_ulang').value};
+  $('g_up').disabled=true;
+  try{
+    const r=await doUpload(f,meta,$('g_upprog'));
+    toast(r.added?r.added+' topic(s) added'+(r.std?', '+r.std+' standard(s) added to Curriculum':''):'No new topics found (already imported, or nothing readable).',!r.added||r.fails.length>0);
+    await gcat();
+    const pp=$('g_upprog');if(pp)pp.innerHTML=failsHtml(r);
+  }catch(e){const p=$('g_upprog');if(p)p.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  finally{const b=$('g_up');if(b)b.disabled=false;}
+}
+function gparams(){
+  const v=id=>$(id)?$(id).value.trim():'';
+  const p={year:v('g_year'),form:$('g_form').value,subject:$('g_subject').value,overwrite:$('g_over').checked,note:v('g_note'),parts:G.split?G.parts.slice():[]};
+  if(G.mode==='rpt'){p.rptIds=G.rows.filter(r=>G.sel[r.RPTID]).map(r=>r.RPTID);p.weeks={};p.rptIds.forEach(id=>{p.weeks[id]=G.wk[id]||'';});}
+  else p.manual={topic:v('m_topic'),week:v('m_week'),sk:v('m_sk'),sp:v('m_sp'),sk2:v('m_sk2'),sp2:v('m_sp2')};
+  return p;
+}
+function gvalid(p){
+  if(G.mode==='rpt'){if(!p.rptIds.length){toast('Tick at least one topic first',true);return false;}}
+  else if(!p.manual.topic){toast('Choose a topic from the list',true);return false;}
+  else if(!p.manual.sp){toast('Choose an SP (the SK is filled automatically)',true);return false;}
+  return true;
+}
+async function gprev(){
+  const p=gparams();if(!gvalid(p))return;
+  if(G.mode==='manual'){$('g_prev').innerHTML=`<div><b>1</b> topic will be generated${p.parts.length>1?` as <b>${p.parts.length}</b> lessons`:' as one lesson'}.</div>`;return;}
+  const r=await guard(()=>api('previewJob','pick',p));if(!r||!$('g_prev'))return;
+  $('g_prev').innerHTML=`<div><b>${r.toGenerate}</b> topic(s) will be generated${r.structure?`, each split into lessons of ${esc(r.structure)} = <b>${r.lessonsTotal}</b> lessons in total`:' as one lesson each'}. ${r.matched} selected, ${r.skippedExisting} skipped because lessons already exist (tick Regenerate to redo them). AI requests today: ${r.usageToday}/${r.dailyLimit}.</div>`+
+  (r.problemCount?`<div class="err" style="margin-top:6px"><b>${r.problemCount} topic(s) cannot be generated yet:</b><br>${r.problems.map(esc).join('<br>')}</div>`:'')+
+  `<div class="wrap" style="margin-top:8px"><table>${r.items.map(i=>`<tr><td>Week ${esc(i.Week)}</td><td>${esc(i.Topic)}</td><td class="mut small">${esc(i.SK)} / ${esc(i.SP)}</td></tr>`).join('')}</table></div>`;
+}
+async function gstart(){
+  const p=gparams();if(!gvalid(p))return;
+  const btn=$('g_go');btn.disabled=true;
+  try{const id=await api('startJob',G.mode==='rpt'?'pick':'manual',p);gwatch(id,false,true);}catch(e){toast(e.message,true);}finally{btn.disabled=false;}
+}
+async function gwatch(id,paused,fresh){
+  if(!$('g_job'))return;
+  G.job=id;$('g_job').style.display='';
+  if(paused&&!fresh)await guard(()=>api('jobAction',id,'resume'));
+  if(!polling)gpoll();else gdraw(await api('runJob',id));
+}
+function gdraw(p){
+  if(!$('g_job'))return;
+  const pct=p.total?Math.round(100*(p.done+p.failed)/p.total):0;
+  $('g_job').innerHTML=`<h2>${esc(p.jobId)} ${tag(p.status)}</h2><div class="bar"><i style="width:${pct}%"></i></div>
+  <div style="margin:8px 0">${p.done} done, ${p.failed} failed, ${p.pending} waiting of ${p.total} topic(s). Requests today: ${p.usageToday}.</div>
+  ${p.errors&&p.errors.length?`<div class="err small">${p.errors.map(esc).join('<br>')}</div>`:''}
+  <div style="margin-top:8px">${p.status==='Running'?`<button onclick="jact('pause')">Pause</button> `:''}${p.status==='Paused'?`<button class="p" onclick="jact('resume')">Resume</button> `:''}${p.failed?`<button onclick="jact('retry')">Retry failed</button> `:''}${p.status==='Running'||p.status==='Paused'?`<button class="d" onclick="jact('cancel')">Cancel</button>`:''} ${p.status==='Done'?`<button class="p" onclick="go('lessons')">Review lessons</button>`:''}
+  <div class="small mut" style="margin-top:6px">You can close this page: generation continues in the background and can be resumed.</div></div>`;
+}
+async function jact(a){const p=await guard(()=>api('jobAction',G.job,a));if(p){gdraw(p);if(a==='resume'||a==='retry')gpoll();}}
+async function gpoll(){
+  if(polling)return;polling=true;
+  try{for(;;){
+    const p=await api('runJob',G.job);gdraw(p);
+    if(p.status!=='Running')break;
+    await new Promise(r=>setTimeout(r,p.busy?4000:800));
+    if(!$('g_job')||location.hash!=='#generate')break;
+  }}catch(e){toast(e.message,true);}finally{polling=false;}
+}
+
+/* ---------------- Lesson structure (split a topic into double / single period lessons) ---------------- */
+const PN={1:'Single',2:'Double',3:'Triple',4:'Quadruple'};
+function gsave(){try{localStorage.setItem('genStruct',JSON.stringify({split:G.split,parts:G.parts}));}catch(e){}}
+function gstruct(){
+  const el=$('g_struct');if(!el)return;
+  const pm=S.periodMin||40,n=G.parts.length,tp=G.parts.reduce((a,b)=>a+b,0),cnt=k=>G.parts.filter(x=>x===k).length;
+  const popt=k=>[1,2,3,4].map(i=>`<option value="${i}" ${i===k?'selected':''}>${PN[i]} - ${i} period${i>1?'s':''} (${i*pm} min)</option>`).join('');
+  let h=`<h2>2. Lesson structure</h2><div class="row"><label class="chk"><input type="radio" name="gs" ${G.split?'':'checked'} onchange="G.split=false;gsave();gstruct()">One lesson per topic <span class="mut">(length from RPT / timetable)</span></label><label class="chk"><input type="radio" name="gs" ${G.split?'checked':''} onchange="G.split=true;gsave();gstruct()">Split each topic into several lessons</label></div>`;
+  if(G.split){
+    h+=`<div class="row"><div class="fit"><label>Quick layouts</label><button onclick="gpreset([2,2,1])">Standard week: Double + Double + Single</button> <button onclick="gpreset([2,1])">Double + Single</button> <button onclick="gpreset([1,1,1,1,1])">5 x Single</button></div></div>
+    <div class="row"><div class="fit"><label>Or split into</label><input id="g_n" type="number" min="1" max="10" value="${n}" style="width:80px"></div><div class="fit"><label>lessons, each a</label><select id="g_t">${popt(2)}</select></div><div class="fit"><button onclick="gfill()">Apply</button></div></div>
+    <table>${G.parts.map((k,i)=>`<tr><td style="width:90px"><b>Lesson ${i+1}</b></td><td><select onchange="gset(${i},this.value)">${popt(k)}</select></td><td style="width:130px"><button onclick="gmove(${i},-1)" ${i?'':'disabled'}>&uarr;</button> <button onclick="gmove(${i},1)" ${i<n-1?'':'disabled'}>&darr;</button> <button class="d" onclick="grem(${i})" ${n>1?'':'disabled'}>&times;</button></td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:8px"><div class="fit"><button onclick="gadd()" ${n>=10?'disabled':''}>+ Add lesson</button></div><div class="fit small mut">${n} lesson(s): ${cnt(2)} double, ${cnt(1)} single${cnt(3)+cnt(4)?', '+(cnt(3)+cnt(4))+' longer':''} &mdash; ${tp} periods = ${tp*pm} min per topic</div></div>
+    <div class="small mut">The AI plans all lessons of a topic as one sequence (e.g. introduce, practise, apply) so they do not repeat each other. Period length: ${pm} min (change in Settings). Max 10 lessons per topic.</div>`;
+  }
+  el.innerHTML=h;
+}
+function gpreset(a){G.parts=a.slice();gsave();gstruct();}
+function gfill(){const n=Math.max(1,Math.min(10,parseInt($('g_n').value,10)||1));G.parts=Array(n).fill(+$('g_t').value);gsave();gstruct();}
+function gadd(){if(G.parts.length<10){G.parts.push(1);gsave();gstruct();}}
+function grem(i){if(G.parts.length>1){G.parts.splice(i,1);gsave();gstruct();}}
+function gset(i,v){G.parts[i]=+v;gsave();gstruct();}
+function gmove(i,d){const j=i+d;if(j<0||j>=G.parts.length)return;const t=G.parts[i];G.parts[i]=G.parts[j];G.parts[j]=t;gsave();gstruct();}
+
+/* ---------------- Lessons ---------------- */
+let LF={};
+async function pg_lessons(){
+  $('main').innerHTML=`<h1>Lesson Management</h1><div class="card">
+  <div class="row">
+   <div><label>Form</label><select id="l_form">${opt(FORMS,LF.form,'All')}</select></div>
+   <div><label>Subject</label><select id="l_subject">${opt(S.subjects,LF.subject,'All')}</select></div>
+   <div><label>Status</label><select id="l_status">${opt(['Legacy','Draft','Approved'],LF.status,'All')}</select></div>
+   <div><label>Week</label><input id="l_week" value="${esc(LF.week||'')}"></div>
+   <div><label>Month</label><input id="l_month" value="${esc(LF.month||'')}"></div>
+   <div><label>Search topic / ID</label><input id="l_search" value="${esc(LF.search||'')}"></div>
+   <div class="fit"><button class="p" onclick="lload()">Filter</button></div>
+  </div>
+  <div class="row"><div class="fit"><button onclick="lapprove()">Approve selected</button></div><div class="fit"><button onclick="lexport('xlsx')">Export filtered to Excel</button></div><div class="fit"><button onclick="lexport('pdf')">Export filtered to PDF</button></div><div class="fit small mut" id="l_count"></div></div>
+  <div class="wrap"><table id="l_tbl"></table></div></div>`;
+  lload();
+}
+function lfilter(){LF={form:$('l_form').value,subject:$('l_subject').value,status:$('l_status').value,week:$('l_week').value.trim(),month:$('l_month').value.trim(),search:$('l_search').value.trim()};return LF;}
+async function lload(){
+  /* lesson popup opened from the Weekly Planner: refresh the planner instead */
+  if(!$('l_tbl')){if(on('planner'))await plReload();return;}
+  const rows=await guard(()=>api('listLessons',lfilter()));if(!rows||!$('l_tbl'))return;
+  $('l_count').textContent=rows.length+' lesson(s)';
+  $('l_tbl').innerHTML='<tr><th></th><th>ID</th><th>Form</th><th>Week</th><th>Subject</th><th>Topic</th><th>Part</th><th>Lang</th><th>Status</th></tr>'+rows.map(r=>`<tr class="click"><td onclick="event.stopPropagation()"><input type="checkbox" class="lsel" value="${esc(r.LessonID)}" style="width:auto"></td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.LessonID)}</td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.Form)}</td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.Week)}</td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.Subject)}</td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.Topic)}</td><td onclick="ledit('${esc(r.LessonID)}')">${r.Parts>1?esc(r.Part)+'/'+esc(r.Parts):''}${r.DurationMin?' <span class="mut small">'+esc(r.DurationMin)+' min</span>':''}</td><td onclick="ledit('${esc(r.LessonID)}')">${esc(r.Language)}</td><td onclick="ledit('${esc(r.LessonID)}')">${tag(r.Status)}</td></tr>`).join('');
+}
+function lsel(){return [...document.querySelectorAll('.lsel:checked')].map(x=>x.value);}
+async function lapprove(){const ids=lsel();if(!ids.length)return toast('Select lessons first',true);if(await done('approveLessons',ids)){toast(ids.length+' approved');lload();}}
+/* true only when the server call succeeded */
+function done(...a){return guard(async()=>{await api(...a);return true;});}
+async function lexport(fmt){toast('Preparing export...');const r=await guard(()=>api('exportLessons',lfilter(),fmt));if(r)showModal(`<h2>Export ready (${r.count} lessons)</h2><p><a href="${esc(r.downloadUrl)}" target="_blank">Download</a> &nbsp; <a href="${esc(r.url)}" target="_blank">Open in Drive</a></p><p class="small mut">${fmt==='xlsx'?'The file has one sheet named Lessons with the exact 13 columns A:M.':''}</p><button onclick="closeModal()">Close</button>`);}
+async function ledit(id){
+  const l=await guard(()=>api('getLesson',id));if(!l)return;
+  const ro=['SK','SP','SK2','SP2'];
+  const fld=(h,rows)=>`<div><label>${h}${ro.includes(h)?' (official - locked)':''}</label>${rows?`<textarea id="e_${h}" style="min-height:${rows}px" ${ro.includes(h)?'readonly':''}>${esc(l[h])}</textarea>`:`<input id="e_${h}" value="${esc(l[h])}" ${h==='LessonID'?'readonly':''}>`}</div>`;
+  showModal(`<h2>${esc(id)} ${tag(l._status)} <span class="small mut">v${esc(l._version)} ${esc(l._model)}${l._parts>1?' &middot; Part '+esc(l._part)+'/'+esc(l._parts):''}${l._duration?' &middot; '+esc(l._duration)+' min':''}</span></h2>${l._focus?`<div class="small mut" style="margin-bottom:8px">Focus: ${esc(l._focus)}</div>`:''}
+  <div class="row">${fld('LessonID')}${fld('Week')}${fld('Subject')}${fld('Language')}</div>
+  <div class="row">${fld('Topic')}</div>
+  <div class="row">${fld('SK',50)}${fld('SP',50)}</div><div class="row">${fld('SK2',50)}${fld('SP2',50)}</div>
+  <label class="chk"><input type="checkbox" onchange="ro.forEach(h=>$('e_'+h).readOnly=!this.checked)"> Unlock standards (only to correct a mistake)</label>
+  <div class="row">${fld('Objective',90)}</div><div class="row">${fld('SuccessCriteria',70)}</div><div class="row">${fld('Activities',260)}</div><div class="row">${fld('Reflection',120)}</div>
+  <div class="card" style="background:var(--bg);box-shadow:none"><b>Regenerate with AI</b> <span class="small mut">(standards, Topic and untouched fields stay as they are)</span><div style="margin:8px 0">
+   ${['Objective','SuccessCriteria','Activities'].map(f=>`<label class="chk"><input type="checkbox" class="rg" value="${f}" ${f==='Activities'?'checked':''}>${f}</label>`).join('')}</div>
+   <div class="row"><div><input id="e_note" placeholder="Optional instruction, e.g. more speaking tasks, group work"></div><div class="fit"><button id="e_rg" onclick="lregen('${esc(id)}')">Regenerate selected</button></div></div></div>
+  <div class="row"><div class="fit"><button class="p" onclick="lsave('${esc(id)}')">Save</button></div><div class="fit"><button onclick="lapprove1('${esc(id)}')">Approve</button></div><div class="fit"><button onclick="ldup('${esc(id)}')">Duplicate</button></div><div class="fit"><button onclick="lver('${esc(id)}')">Versions</button></div><div class="fit"><button onclick="mFor('${esc(id)}')">Make materials</button></div>${l._status==='Draft'?`<div class="fit"><button class="d" onclick="ldel('${esc(id)}')">Delete draft</button></div>`:''}<div class="fit"><button onclick="closeModal()">Close</button></div></div>`);
+  window.ro=ro;
+}
+function lvals(){const o={};LH.forEach(h=>{if(h==='LessonID')return;o[h]=$('e_'+h).value;});if(/^\d+$/.test(o.Week.trim()))o.Week=Number(o.Week.trim());return o;}
+async function lsave(id){const r=await guard(()=>api('saveLesson',id,lvals(),'Manual edit'));if(r){toast('Saved');lload();}}
+async function lapprove1(id){
+  if(!await done('saveLesson',id,lvals(),'Manual edit'))return;
+  if(await done('approveLessons',[id])){toast('Approved');closeModal();lload();}
+}
+async function ldup(id){const n=await guard(()=>api('duplicateLesson',id));if(n){toast('Created '+n);closeModal();lload();}}
+async function ldel(id){if(!confirm('Delete draft '+id+'? A version is kept in history.'))return;const r=await guard(()=>api('deleteLesson',id));if(r){toast('Deleted');closeModal();lload();}}
+async function lregen(id){
+  const f=[...document.querySelectorAll('.rg:checked')].map(x=>x.value);if(!f.length)return toast('Tick at least one field',true);
+  /* keep hold of this popup's boxes, so a slow reply can never fill another lesson */
+  const btn=$('e_rg'),note=$('e_note').value,box=f.map(h=>$('e_'+h));
+  btn.disabled=true;toast('Generating...');
+  try{await api('saveLesson',id,lvals(),'Manual edit');const l=await api('regenerateFields',id,f,note);f.forEach((h,i)=>box[i].value=l[h]);toast('Regenerated: '+f.join(', '));lload();}catch(e){toast(e.message,true);}finally{btn.disabled=false;}
+}
+async function lver(id){
+  const v=await guard(()=>api('listVersions',id));if(!v)return;
+  showModal(`<h2>Versions of ${esc(id)}</h2><table><tr><th>Version</th><th>When</th><th>Who</th><th>Reason</th><th></th></tr>${v.map(x=>`<tr><td>v${esc(x.Version)}</td><td>${esc(x.Timestamp)}</td><td>${esc(x.User)}</td><td>${esc(x.Reason)}</td><td><button onclick="lrestore('${esc(x.VersionID)}','${esc(id)}')">Restore</button></td></tr>`).join('')||'<tr><td class="mut">No earlier versions</td></tr>'}</table><p><button onclick="ledit('${esc(id)}')">Back</button></p>`);
+}
+async function lrestore(v,id){if(!confirm('Restore this version? The current text is saved first.'))return;const r=await guard(()=>api('restoreVersion',v));if(r){toast('Restored');ledit(id);lload();}}
+
+/* ---------------- Teaching Materials (worksheets, quizzes, slides ...) ---------------- */
+let M={lessons:[],types:[],options:{},settings:{},isAdmin:false,history:[],lesson:null,type:'worksheet',busy:false};
+
+function mFor(id){closeModal();M.lesson={id:id};go('materials');}
+
+async function pg_materials(){
+  const st=await api('getMaterialsState');if(!on('materials'))return;
+  Object.assign(M,{lessons:st.lessons,types:st.types,options:st.options,settings:st.settings,isAdmin:st.isAdmin,history:st.history});
+  if(!M.types.some(t=>t.key===M.type))M.type='worksheet';
+  if(M.lesson)M.lesson=M.lessons.find(l=>l.id===M.lesson.id)||null;
+  const o=M.options,sel=(l,d)=>l.map(x=>`<option value="${esc(x.key)}" ${x.key===d?'selected':''}>${esc(x.label)}</option>`).join('');
+  const s=M.settings;
+  $('main').innerHTML=`<h1>Teaching Materials</h1>
+  <p class="mut">Turn a lesson into a worksheet, quiz, slides and more. Files are saved to Google Drive.</p>
+  ${st.lessonsError?`<div class="card err">${esc(st.lessonsError)}</div>`:''}
+  ${s.keySet?'':'<div class="card err">No AI key yet. An administrator must add it (Settings &gt; AI provider).</div>'}
+  <div class="grid g2" style="align-items:start"><div>
+   <div class="card"><h2>1. Choose a lesson</h2>
+    <input id="mt_q" placeholder="Search ID, subject, topic or week..." oninput="mLessons()" autocomplete="off">
+    <div class="wrap" style="max-height:230px;margin-top:8px;border:1px solid var(--line)"><div id="mt_list"></div></div>
+    <div id="mt_prev" class="small" style="margin-top:8px"></div></div>
+   <div class="card"><h2>2. Choose a format</h2><div id="mt_types" class="mtypes"></div></div>
+   <div class="card"><h2>3. Options</h2>
+    <div class="row"><div><label>Difficulty</label><select id="mt_diff">${sel(o.difficulty,'mixed')}</select></div><div><label>Length</label><select id="mt_count">${sel(o.count,'medium')}</select></div></div>
+    <div class="row"><div><label>Design</label><select id="mt_style">${sel(o.style,'colour')}</select></div><div><label>Pictures</label><select id="mt_imgs">${sel(o.images,'1')}</select></div></div>
+    <div class="row"><div><label>Picture source</label><select id="mt_src">${sel(o.imageSource,'auto')}</select></div></div>
+    <div id="mt_cw" style="display:none"><label>Describe the material you need</label><textarea id="mt_custom" placeholder="e.g. A gap-fill dialogue about booking a homestay, with a word bank"></textarea></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="mt_key"> Include answer key on the last page</label>
+    <div style="margin-top:14px"><button class="p" id="mt_go" onclick="mGen()">Generate material</button></div>
+    <div id="mt_status" style="margin-top:12px"></div></div>
+  </div><div>
+   <div class="card"><h2>Recent</h2><div id="mt_hist"></div></div>
+   <div class="card"><h2>Saved to</h2><div class="small mut">${s.folderUrl?`<a href="${esc(s.folderUrl)}" target="_blank" rel="noopener">${esc(s.folderName)}</a><br>${s.subfolders?'Organised by subject.':'All files in one folder.'}`:'A folder "e-RPH Materials" is created in Drive on first use.'}</div></div>
+   ${M.isAdmin?`<div class="card"><details><summary><b>Materials settings (admin)</b></summary>
+    <label style="margin-top:8px">Text model ID</label><input id="ms_model" value="${esc(s.model)}">
+    <label style="margin-top:8px">Image model ID (empty = no AI pictures)</label><input id="ms_img" value="${esc(s.imageModel==='off'?'':s.imageModel)}">
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="ms_sub" ${s.subfolders?'checked':''}> Subfolder per subject</label>
+    <label>Drive folder link or ID (blank = keep)</label><input id="ms_folder" autocomplete="off">
+    <div class="row" style="margin-top:10px"><div class="fit"><button onclick="mDefaultFolder()">Use / create "e-RPH Materials" folder</button></div></div>
+    <p class="small mut">The AI key is shared with Settings &gt; AI provider.</p>
+    <button class="p" onclick="mSave()">Save</button></details></div>`:''}
+  </div></div>`;
+  mLessons();mTypes();mHist();mPrev();
+}
+function mLessons(){
+  const q=($('mt_q').value||'').trim().toLowerCase();let n=0,h='';
+  M.lessons.forEach(l=>{
+    if(n>=60)return;
+    if(q&&(l.id+' '+l.subject+' '+l.topic+' week '+l.week).toLowerCase().indexOf(q)<0)return;
+    n++;h+=`<div class="mitem ${M.lesson&&M.lesson.id===l.id?'on':''}" onclick="mPick('${esc(l.id)}')"><b>${esc(l.id)} &middot; ${esc(l.topic)}</b><div class="small mut">${esc(l.subject)} &middot; Week ${esc(l.week)}</div></div>`;
+  });
+  $('mt_list').innerHTML=h||`<div class="mitem mut">${M.lessons.length?'No match.':'No lessons yet.'}</div>`;
+}
+function mPick(id){M.lesson=M.lessons.find(l=>l.id===id)||null;mLessons();mPrev();}
+function mPrev(){
+  const l=M.lesson;
+  $('mt_prev').innerHTML=l?`<b>${esc(l.topic)}</b> <span class="tag">${esc(l.language||'-')}</span><div class="mut" style="margin-top:4px">${esc(l.objective)}</div>`:'';
+}
+function mTypes(){
+  $('mt_types').innerHTML=M.types.map(t=>`<button type="button" class="mtype" id="mtt_${esc(t.key)}" onclick="mType('${esc(t.key)}')"><b>${esc(t.label)} <span class="tag">${t.format==='slides'?'Slides':'Doc'}</span></b><span>${esc(t.description)}</span></button>`).join('');
+  mType(M.type);
+}
+function mType(k){
+  M.type=k;
+  M.types.forEach(t=>{const b=$('mtt_'+t.key);if(b)b.classList.toggle('on',t.key===k);if(t.key===k)$('mt_key').checked=!!t.answerKey;});
+  $('mt_cw').style.display=k==='custom'?'':'none';
+}
+async function mGen(){
+  if(M.busy)return toast('A material is still being generated',true);
+  if(!M.lesson)return toast('Pick a lesson first',true);
+  const custom=$('mt_custom').value.trim();
+  if(M.type==='custom'&&!custom)return toast('Describe the material you want',true);
+  const b=$('mt_go'),s=$('mt_status');b.disabled=true;M.busy=true;
+  s.innerHTML='<span class="mut">Asking the AI and building the file. With pictures this can take up to a minute...</span>';
+  const opts={difficulty:$('mt_diff').value,count:$('mt_count').value,style:$('mt_style').value,images:$('mt_imgs').value,imageSource:$('mt_src').value,answerKey:$('mt_key').checked,customRequest:custom};
+  try{
+    const r=await api('generateMaterial',M.lesson.id,M.type,opts);
+    const sn=$('mt_status');
+    if(sn)sn.innerHTML=`<div class="ok"><b>Done:</b> ${esc(r.name)}</div><p style="margin-top:8px"><a class="abtn" href="${esc(r.url)}" target="_blank" rel="noopener">Open</a><a class="abtn alt" href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open Drive folder</a></p>${(r.warnings||[]).map(w=>`<div class="small mut">${esc(w)}</div>`).join('')}`;
+    M.history=await api('getMaterialsHistory');if($('mt_hist'))mHist();
+  }catch(e){const sn=$('mt_status');if(sn)sn.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  finally{M.busy=false;const bb=$('mt_go');if(bb)bb.disabled=false;}
+}
+function mHist(){
+  const h=(M.history||[]).slice(0,8);
+  $('mt_hist').innerHTML=h.length?h.map(r=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.type)} &middot; ${esc(r.lessonId)}</b></a><div class="small mut">${esc(r.topic)}</div></div>`).join(''):'<span class="mut small">Nothing generated yet.</span>';
+}
+async function mSave(){
+  const o={model:$('ms_model').value,imageModel:$('ms_img').value,subfolders:$('ms_sub').checked,folder:$('ms_folder').value};
+  const r=await guard(()=>api('saveSettings',o));
+  if(r){toast('Materials settings saved');pg_materials();}
+}
+async function mDefaultFolder(){
+  const r=await guard(()=>api('useDefaultFolder'));
+  if(r){toast('Folder ready');pg_materials();}
+}
+
+/* ---------------- Table pages (RPT / Curriculum) ---------------- */
+const TBL={
+ RPT:{key:'RPTID',cols:['RPTID','Year','Form','Subject','Class','Week','Month','LessonNo','Topic','SK','SP','SK2','SP2','DurationMin','Language'],show:['Week','Month','Topic','SK','SP','SK2','SP2','Status','Verified','LessonID'],ta:[]},
+ Curriculum:{key:'CurrID',cols:['CurrID','Form','Subject','Type','Code','Text','ParentSK','SourceDoc'],show:['CurrID','Type','Code','Text','Status','Verified'],ta:['Text']}
+};
+let TF={RPT:{},Curriculum:{}};
+async function pg_rpt(){tpage('RPT','RPT Manager (annual teaching plan)','One row = one topic (the Week is only a guide: you choose the real teaching week when generating). SK/SP hold the codes only (e.g. 2.1 and 2.1.1); the official wording is copied from the approved Curriculum.');}
+async function pg_curriculum(){tpage('Curriculum','Curriculum database (SK / SP)','Only Approved standards can be used for generation. Imported DSKP rows arrive as Pending: check the Verified flag, correct, then approve.');}
+function tpage(name,title,note){
+  const f=TF[name];
+  $('main').innerHTML=`<h1>${title}</h1><p class="mut">${note}</p><div class="card">
+  <div class="row"><div><label>Year</label><input id="t_year" value="${esc(f.year||'')}" ${name==='Curriculum'?'disabled':''}></div><div><label>Form</label><select id="t_form">${opt(FORMS,f.form,'All')}</select></div><div><label>Subject</label><select id="t_subject">${opt(S.subjects,f.subject,'All')}</select></div><div><label>Status</label><select id="t_status">${opt(['Approved','Pending'],f.status,'All')}</select></div><div><label>Search</label><input id="t_search" value="${esc(f.search||'')}"></div><div class="fit"><button class="p" onclick="tload('${name}')">Filter</button></div></div>
+  <div class="row"><div class="fit"><button onclick="tadd('${name}')">Add row</button></div>${name==='RPT'?`<div class="fit"><button onclick="tpaste()">Paste from Excel</button></div><div class="fit"><button onclick="tautofill()" title="Fill empty SP / SK with the approved standards used least so far">Auto-fill missing SK / SP</button></div><div class="fit"><button onclick="trepair()" title="Fill an empty SK from its SP code (2.1.1 -> 2.1) and re-check against Curriculum">Fix empty SK / re-check</button></div>`:''}<div class="fit"><button onclick="tapprove('${name}')">Approve selected</button></div><div class="fit"><button class="d" onclick="tdel('${name}')">Delete selected</button></div><div class="fit small mut" id="t_count"></div></div>
+  <div class="wrap"><table id="t_tbl"></table></div></div>`;
+  tload(name);
+}
+async function tload(name){
+  const f=TF[name]={year:$('t_year').value.trim(),form:$('t_form').value,subject:$('t_subject').value,status:$('t_status').value,search:$('t_search').value.trim()};
+  const rows=await guard(()=>api('listTable',name,f));if(!rows||!$('t_tbl'))return;const c=TBL[name];window.TROWS=rows;
+  $('t_count').textContent=rows.length+' row(s)';
+  $('t_tbl').innerHTML=`<tr><th><input type="checkbox" style="width:auto" title="Select all" onclick="document.querySelectorAll('.tsel').forEach(x=>x.checked=this.checked)"></th><th>Form</th><th>Subject</th>${c.show.map(h=>`<th>${h}</th>`).join('')}</tr>`+rows.map((r,i)=>`<tr class="click"><td onclick="event.stopPropagation()"><input type="checkbox" class="tsel" value="${esc(r[c.key])}" style="width:auto"></td><td onclick="tedit('${name}',${i})">${esc(r.Form)}</td><td onclick="tedit('${name}',${i})">${esc(r.Subject)}</td>${c.show.map(h=>`<td onclick="tedit('${name}',${i})">${['Status','Verified'].includes(h)?tag(r[h]):esc(r[h])}</td>`).join('')}</tr>`).join('');
+}
+async function tautofill(){
+  const form=$('t_form').value,subject=$('t_subject').value,year=$('t_year').value.trim();
+  const scope=(form||subject||year)?[form?'Form '+form:'',subject,year].filter(Boolean).join(' '):'ALL forms and subjects';
+  if(!confirm('Auto-fill the empty SP (and SK) for: '+scope+'?\n\nStandards used least often so far are filled first; ties are picked at random. Rows that already have an SP are not changed, and you can edit every row afterwards.'))return;
+  toast('Filling...');
+  const r=await guard(()=>api('autoFillRptStandards',{year:year,form:form,subject:subject}));if(!r)return;
+  showModal(`<h2>Auto-fill done</h2><p>${r.filled} SP filled, ${r.skFixed} SK filled from SP${r.noPool?`, <span class="err">${r.noPool} row(s) had no matching standard</span>`:''}.</p>${r.noStandards&&r.noStandards.length?`<p class="err small">Skipped (no approved SP in Curriculum): ${r.noStandards.map(esc).join(', ')}</p>`:''}${r.changes.length?`<div class="wrap"><table><tr><th>Class</th><th>Week</th><th>Topic</th><th>SK</th><th>SP</th></tr>${r.changes.map(c=>`<tr><td>${esc(c.Class)}</td><td>${esc(c.Week)}</td><td>${esc(c.Topic)}</td><td>${esc(c.SK)}</td><td>${esc(c.SP)}</td></tr>`).join('')}</table></div>`:''}<p class="small mut">Edit any row in RPT Manager to choose a different standard. Auto-filled rows are marked in SourceDoc.</p><button class="p" onclick="closeModal()">Close</button>`);
+  tload('RPT');
+}
+async function trepair(){const n=await guard(()=>api('repairRptStandards'));if(n!==undefined){toast(n+' RPT row(s) updated');tload('RPT');}}
+function tsel(){return [...document.querySelectorAll('.tsel:checked')].map(x=>x.value);}
+function tadd(name){tform(name,{Year:TF[name].year||'',Form:TF[name].form||'',Subject:TF[name].subject||''});}
+function tedit(name,i){tform(name,window.TROWS[i]);}
+function tform(name,r){
+  const c=TBL[name];
+  showModal(`<h2>${r[c.key]?'Edit '+esc(r[c.key]):'New row'}</h2><div class="row">${c.cols.filter(h=>h!==c.key||r[c.key]).map(h=>{
+    if(h==='Form')return `<div><label>Form</label><select id="f_Form">${opt(FORMS,r.Form,'')}</select></div>`;
+    if(h==='Subject')return `<div><label>Subject</label><select id="f_Subject">${opt(S.subjects,r.Subject,'')}</select></div>`;
+    if(h==='Type')return `<div><label>Type</label><select id="f_Type">${opt(['SK','SP'],r.Type,'(auto)')}</select></div>`;
+    if(c.ta.includes(h))return `<div style="flex-basis:100%"><label>${h}</label><textarea id="f_${h}">${esc(r[h])}</textarea></div>`;
+    return `<div><label>${h}</label><input id="f_${h}" value="${esc(r[h])}" ${h===c.key?'readonly':''}></div>`;}).join('')}</div>
+  <p class="small mut">${name==='Curriculum'?'Text must start with the code and be copied exactly from the official DSKP, e.g. "2.1.1 Ask about and give detailed information...".':'Enter SK/SP as codes. They must exist as approved standards, otherwise generation is blocked for this row.'}</p>
+  <button class="p" onclick="tsave('${name}')">Save</button> <button onclick="closeModal()">Close</button>`);
+  window.TCUR=r;
+}
+async function tsave(name){
+  const c=TBL[name],o=Object.assign({},window.TCUR);c.cols.forEach(h=>{const e=$('f_'+h);if(e)o[h]=e.value.trim();});
+  if(name==='Curriculum'&&!o.Status)o.Status='Approved';
+  const r=await guard(()=>api('saveRow',name,o));if(r){toast('Saved '+r);closeModal();tload(name);}
+}
+async function tapprove(name){const k=tsel();if(!k.length)return toast('Select rows first',true);const n=await guard(()=>api('approveRows',name,k));if(n!==undefined){toast(n+' approved');tload(name);}}
+async function tdel(name){const k=tsel();if(!k.length)return toast('Select rows first',true);if(!confirm('Delete '+k.length+' row(s)?'))return;await guard(()=>api('deleteRows',name,k));tload(name);}
+function tpaste(){
+  const f=TF.RPT;
+  showModal(`<h2>Paste RPT rows from Excel</h2><p class="small mut">Copy the cells including the header row. Recognised headers: Week, Month, LessonNo, Class, Topic, SK, SP, SK2, SP2, DurationMin, Language (Year, Form, Subject come from below).</p>
+  <div class="row"><div><label>Year</label><input id="p_year" value="${esc(f.year||new Date().getFullYear())}"></div><div><label>Form</label><select id="p_form">${opt(FORMS,f.form||1)}</select></div><div><label>Subject</label><select id="p_subject">${opt(S.subjects,f.subject||S.subjects[0])}</select></div><div><label>Language</label><select id="p_lang">${opt(['','BI','BM'],'')}</select></div></div>
+  <textarea id="p_tsv" style="min-height:200px" placeholder="Week&#9;Topic&#9;SK&#9;SP&#10;1&#9;Fact or Fiction&#9;2.1&#9;2.1.1"></textarea><p><button class="p" onclick="tpastego()">Import</button> <button onclick="closeModal()">Close</button></p>`);
+}
+async function tpastego(){
+  const r=await guard(()=>api('importRptTsv',{Year:$('p_year').value.trim(),Form:$('p_form').value,Subject:$('p_subject').value,Language:$('p_lang').value},$('p_tsv').value));
+  if(r){toast(r.added+' rows added'+(r.unverified?', '+r.unverified+' have standards missing from Curriculum':''),!!r.unverified);closeModal();tload('RPT');}
+}
+
+/* ---------------- Importer ---------------- */
+async function pg_importer(){
+  const docs=await api('listDocuments');if(!on('importer'))return;
+  $('main').innerHTML=`<h1>Document Importer</h1>
+  <p class="mut">DSKP defines the official standards. RPT is the school's teaching sequence. They are imported separately and always land as <b>Pending</b> for your review.</p>
+  <div class="card"><div class="row">
+   <div><label>Document type</label><select id="i_type"><option value="RPT">RPT (school plan)</option>${S.isAdmin?'<option value="DSKP">DSKP (official standards)</option>':''}</select></div>
+   <div><label>Form</label><select id="i_form">${opt(FORMS,1)}</select></div><div><label>Subject</label><select id="i_subject">${opt(S.subjects,S.subjects[0])}</select></div>
+   <div><label>Year</label><input id="i_year" value="${new Date().getFullYear()}"></div><div><label>Language</label><select id="i_lang">${opt(['BI','BM'],'BI')}</select></div></div>
+   <div class="row"><div><label>File (PDF, Word, Excel; up to ~30 MB)</label><input type="file" id="i_file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv"></div><div class="fit"><button class="p" id="i_go" onclick="iupload()">Upload and extract</button></div></div>
+   <div id="i_prog"></div></div>
+  <div class="card"><h2>Recent documents</h2><table><tr><th>Name</th><th>Type</th><th>Form</th><th>Subject</th><th>Rows</th><th>Status</th></tr>${docs.map(d=>`<tr><td>${esc(d.Name)}</td><td>${esc(d.Type)}</td><td>${esc(d.Form)}</td><td>${esc(d.Subject)}</td><td>${esc(d.Rows)}</td><td>${tag(d.Status)}</td></tr>`).join('')||'<tr><td class="mut">None</td></tr>'}</table></div>`;
+}
+async function doUpload(f,meta,prog){
+  prog.textContent='Uploading and reading the document...';
+  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Cannot read file'));r.readAsDataURL(f);});
+  const up=await api('uploadDocument',f.name,f.type||'application/octet-stream',b64,meta);
+  let idx=0,added=0,std=0;const fails=[];
+  for(;;){
+    prog.innerHTML=`Extracting part ${idx+1} of ${up.chunks}... <b>${added}</b> rows found${fails.length?` <span class="err">(${fails.length} part(s) skipped)</span>`:''}`;
+    let r;
+    try{r=await api('extractChunk',up.docId,idx);}
+    catch(e){ /* one bad part must not throw away the rest of the document */
+      fails.push('Part '+(idx+1)+': '+e.message);
+      r={added:0,std:0,next:idx+1,done:idx+1>=up.chunks};
+    }
+    added+=r.added;std+=r.std||0;idx=r.next;if(r.done)break;
+  }
+  return {added:added,std:std,fails:fails,docId:up.docId};
+}
+function failsHtml(r){return r.fails&&r.fails.length?`<div class="err small" style="margin-top:6px"><b>${r.fails.length} part(s) could not be read</b> (the rest were imported). Upload the same file again to retry only the missing rows.<br>${r.fails.map(esc).join('<br>')}</div>`:'';}
+async function iupload(){
+  const f=$('i_file').files[0];if(!f)return toast('Choose a file',true);
+  const meta={type:$('i_type').value,form:$('i_form').value,subject:$('i_subject').value,year:$('i_year').value.trim(),language:$('i_lang').value};
+  const btn=$('i_go'),prog=$('i_prog');btn.disabled=true;
+  try{
+    const r=await doUpload(f,meta,prog);
+    prog.innerHTML=failsHtml(r)+(meta.type==='DSKP'
+      ?`<div class="ok"><b>${r.added}</b> Pending standard(s) extracted.</div><p>Review them now: <button class="p" onclick="TF.Curriculum={status:'Pending'};go('curriculum')">Open Curriculum (Pending)</button></p><div class="small mut">Verified = Y means the code and wording were found in the source text.</div>`
+      :`<div class="ok"><b>${r.added}</b> topic(s) added to the RPT and ready to use in the AI Generator${r.std?`; <b>${r.std}</b> standard(s) added to Curriculum from the RPT wording`:''}.</div><p><button class="p" onclick="go('generate')">Open AI Generator</button> <button onclick="TF.RPT={};go('rpt')">Review in RPT Manager</button></p>`);
+  }catch(e){prog.innerHTML=`<span class="err">${esc(e.message)}</span>`;}finally{btn.disabled=false;}
+}
+
+/* ---------------- Settings ---------------- */
+async function pg_appsheet(){
+  const s=await api('getAppSheetState');const st=s.status;const c=s.counts;
+  const res=st['Result']||'NOT RUN YET';
+  const cls=res==='OK'||res==='OK WITH CHANGES'?'ok':(res==='RUNNING'?'':'err');
+  $('main').innerHTML=`<h1>AppSheet</h1>
+  <div class="card"><h2>Re-inspect AppSheet dropdowns</h2>
+   <p class="mut">Use this after the admin changes a dropdown in AppSheet (Tema, SK, SP, times, classes). It reads every dropdown again, read only, and nothing is saved in AppSheet. Changes are listed below.</p>
+   <p>Result: <b class="${cls}">${esc(res)}</b> &middot; started ${esc(st['Last inspection started']||'never')} &middot; finished ${esc(st['Last inspection finished']||'-')}<br>
+   Options found: ${esc(st['Options found']||'-')} &middot; ${esc(st['Changes since previous inspection']||'')}</p>
+   ${res==='LOGIN REQUIRED'?'<p class="err">The saved AppSheet sign-in has expired. On your computer run <b>python save_login.py</b>, then update the GitHub secret AUTH_STATE_B64, or run <b>python inspect_appsheet.py --login</b> to sign in and inspect in one step.</p>':''}
+   <button class="p" onclick="aReinspect()">Re-inspect now</button> <button onclick="aFill()">Fill AppSheet now</button> <span id="a_res" class="small"></span>
+   <p class="mut small">${s.instant?'Connected to GitHub: buttons start the job at once.':'Not connected to GitHub yet: Re-inspect is picked up within 3 hours. To start jobs at once, add GITHUB_REPO and GITHUB_TOKEN under Project Settings > Script properties.'}</p></div>
+  <div class="card"><h2>Options currently known</h2><p class="small">${Object.keys(c).map(k=>esc(k)+': '+c[k]).join(' &middot; ')||'None yet.'}</p></div>
+  <div class="card"><h2>Recent changes</h2>${s.changes.length?`<table><tr><th>When</th><th>Field</th><th>Form</th><th>Subject</th><th>Change</th><th>Option</th></tr>${s.changes.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td></tr>`).join('')}</table>`:'<p class="mut">No changes recorded.</p>'}</div>`;
+}
+async function aReinspect(){$('a_res').textContent='Requesting...';const r=await guard(()=>api('requestReinspect'));if(r){$('a_res').innerHTML=r.started?'<span class="ok">Started on GitHub. Reload this page in a few minutes.</span>':'<span class="ok">Requested at '+esc(r.requestedAt)+'. GitHub picks it up within 3 hours.</span>';}}
+async function aFill(){$('a_res').textContent='Starting...';const r=await guard(()=>api('runFillBot'));if(r)$('a_res').innerHTML='<span class="ok">Fill job started on GitHub.</span>';}
+async function pg_settings(){
+  const c=await api('getConfig');if(!on('settings'))return;const adm=c.isAdmin;
+  const dis=adm?'':'disabled';
+  let tch='',sub='';
+  if(adm){
+    const t=await api('listTable','Teachers',{});const s=await api('listTable','Subjects',{});
+    if(!on('settings'))return;
+    tch=`<div class="card"><h2>Teachers and access</h2><p class="small mut">If this list is empty, the owner has full access. Once you add anyone, only listed users can open the app.</p><table><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th></th></tr>${t.map(r=>`<tr><td>${esc(r.Email)}</td><td>${esc(r.Name)}</td><td>${esc(r.Role)}</td><td>${esc(r.Active)}</td><td><button class="d" onclick="sdel('Teachers','${esc(r.Email)}')">Remove</button></td></tr>`).join('')}</table>
+     <div class="row" style="margin-top:10px"><div><input id="t_email" placeholder="email@school.edu.my"></div><div><input id="t_name" placeholder="Name"></div><div><select id="t_role"><option>teacher</option><option>admin</option></select></div><div class="fit"><button onclick="sadd()">Add / update</button></div></div></div>
+    <div class="card"><h2>Subjects (pedagogy guidance used in prompts)</h2><table><tr><th>Subject</th><th>Default lang</th><th>Guidance</th><th></th></tr>${s.map(r=>`<tr><td>${esc(r.Subject)}</td><td>${esc(r.DefaultLanguage)}</td><td class="small">${esc(r.Guidance)}</td><td><button onclick='sedit(${JSON.stringify(r).replace(/&/g,"&amp;").replace(/'/g,"&#39;")})'>Edit</button></td></tr>`).join('')}</table><p><button onclick="sedit({})">Add subject</button></p></div>`;
+  }
+  $('main').innerHTML=`<h1>System Settings</h1>
+  <div class="card"><h2>AI provider</h2><div class="row">
+   <div><label>Provider</label><select id="s_provider" ${dis}>${[['gemini','Google Gemini'],['openai','OpenAI'],['anthropic','Anthropic Claude'],['custom','Custom (OpenAI-compatible)']].map(p=>`<option value="${p[0]}" ${p[0]===c.provider?'selected':''}>${p[1]}</option>`).join('')}</select></div>
+   <div><label>Model</label><input id="s_model" value="${esc(c.model)}" ${dis}></div>
+   <div><label>Endpoint (optional / required for custom)</label><input id="s_endpoint" value="${esc(c.endpoint)}" ${dis}></div></div>
+  <div class="row"><div><label>API key ${c.hasKey?'<span class="ok">(saved on server)</span>':'<span class="err">(not set)</span>'}</label><input id="s_apiKey" type="password" placeholder="${c.hasKey?'Leave blank to keep the current key':'Paste key'}" autocomplete="off" ${dis}></div>
+   <div><label>Temperature</label><input id="s_temperature" value="${esc(c.temperature)}" ${dis}></div><div><label>Max output tokens</label><input id="s_maxTokens" value="${esc(c.maxTokens)}" ${dis}></div>
+   <div><label>Retries</label><input id="s_maxRetries" value="${esc(c.maxRetries)}" ${dis}></div><div><label>Parallel requests</label><input id="s_batchSize" value="${esc(c.batchSize)}" ${dis}></div><div><label>Daily request limit</label><input id="s_dailyLimit" value="${esc(c.dailyLimit)}" ${dis}></div></div>
+  <div class="row"><div><label>Default language (BI/BM)</label><select id="s_defaultLanguage" ${dis}>${opt(['BI','BM'],c.defaultLanguage)}</select></div><div><label>Default duration (min) if timetable has none</label><input id="s_defaultDuration" value="${esc(c.defaultDuration)}" ${dis}></div><div><label>Minutes per period (split lessons)</label><input id="s_periodMinutes" value="${esc(c.periodMinutes)}" ${dis}></div><div><label>Use an existing lesson as style example</label><select id="s_useStyleExample" ${dis}>${opt(['Y','N'],c.useStyleExample)}</select></div></div>
+  <div class="row"><div><label>Extra generation instructions for every lesson</label><textarea id="s_instructions" ${dis}>${esc(c.instructions)}</textarea></div></div>
+  <div class="row"><div><label>Activities heading 1</label><input id="s_headPre" value="${esc(c.headPre)}" ${dis}></div><div><label>Heading 2</label><input id="s_headDev" value="${esc(c.headDev)}" ${dis}></div><div><label>Heading 3</label><input id="s_headPost" value="${esc(c.headPost)}" ${dis}></div></div>
+  ${adm?`<button class="p" onclick="ssave()">Save settings</button> <button onclick="stest()">Test connection</button> <span id="s_res" class="small"></span>`:'<p class="mut">Only an administrator can change these settings.</p>'}</div>
+  ${tch}
+  <div class="card"><h2>Maintenance</h2><button onclick="sschema()">Check Lessons schema</button> ${adm?'<button onclick="sbackup()">Back up spreadsheet now</button>':''} <span id="m_res" class="small"></span></div>`;
+}
+const SK_=['provider','model','endpoint','apiKey','temperature','maxTokens','maxRetries','batchSize','dailyLimit','defaultLanguage','defaultDuration','periodMinutes','useStyleExample','instructions','headPre','headDev','headPost'];
+async function ssave(){const o={};SK_.forEach(k=>o[k]=$('s_'+k).value);const r=await guard(()=>api('saveConfig',o));if(r){toast('Settings saved');pg_settings();}}
+async function stest(){$('s_res').textContent='Testing...';const r=await guard(()=>api('testConnection'));if(r)$('s_res').innerHTML=`<span class="${r.ok?'ok':'err'}">${esc(r.message)}</span>`;}
+async function sschema(){const r=await guard(()=>api('checkSchemaApi'));if(r)$('m_res').innerHTML=`<span class="${r.ok?'ok':'err'}">${esc(r.message)}</span>`;}
+async function sbackup(){$('m_res').textContent='Backing up...';const u=await guard(()=>api('backupNow'));if(u)$('m_res').innerHTML=`Done: <a href="${esc(u)}" target="_blank">open backup</a>`;}
+async function sadd(){const e=$('t_email').value.trim();if(!e)return;await guard(()=>api('saveRow','Teachers',{Email:e,Name:$('t_name').value.trim(),Role:$('t_role').value,Active:'Y'}));pg_settings();}
+async function sdel(n,k){if(!confirm('Remove '+k+'?'))return;await guard(()=>api('deleteRows',n,[k]));pg_settings();}
+function sedit(r){showModal(`<h2>Subject</h2><div class="row"><div><label>Subject (as in Lessons, e.g. ENGLISH)</label><input id="u_Subject" value="${esc(r.Subject||'')}" ${r.Subject?'readonly':''}></div><div><label>Short code</label><input id="u_Code" value="${esc(r.Code||'')}"></div><div><label>Default language</label><select id="u_Lang">${opt(['BI','BM'],r.DefaultLanguage||'BM')}</select></div></div><div class="row"><div><label>Pedagogy guidance for the AI</label><textarea id="u_G">${esc(r.Guidance||'')}</textarea></div></div><button class="p" onclick="ssub()">Save</button> <button onclick="closeModal()">Close</button>`);}
+async function ssub(){const r=await guard(()=>api('saveRow','Subjects',{Subject:$('u_Subject').value.trim(),Code:$('u_Code').value.trim(),DefaultLanguage:$('u_Lang').value,Guidance:$('u_G').value.trim()}));if(r){closeModal();S.subjects=(await api('listTable','Subjects',{})).map(x=>x.Subject);pg_settings();}}
+
+/* ---------------- Weekly Planner (reads / writes the Timetable and Guide sheets) ---------------- */
+let PL={d:null,tab:'Timetable',src:'Timetable',weeks:1,step:3,prev:null};
+const PL_DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],PL_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const plUtc=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null;};
+function plAdd(s,n){const d=plUtc(s);if(!d)return '';d.setUTCDate(d.getUTCDate()+n);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+function plShort(s){const d=plUtc(s);return d?d.getUTCDate()+' '+PL_MON[d.getUTCMonth()]:'';}
+function plLong(s){const d=plUtc(s);return d?PL_DAYS[d.getUTCDay()]+' · '+d.getUTCDate()+' '+PL_MON[d.getUTCMonth()]+' '+d.getUTCFullYear():'No date';}
+function plMin(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));if(!m)return NaN;let h=+m[1];if(h<7)h+=12;return h*60+ +m[2];}
+function plDur(r){const d=plMin(r.EndTime)-plMin(r.StartTime);return d>0?d:0;}
+function plPer(r){const d=plDur(r);if(!d)return '';const p=Math.round(d/(S.periodMin||40));return d+' min'+(p>=1?' · '+p+(p===1?' period':' periods'):'');}
+function plBump(id,n){const m=/^([A-Za-z])(\d+)$/.exec(String(id||''));if(!m)return String(id||'');const w=Math.max(4,m[2].length),o=m[1].toUpperCase()+String(parseInt(m[2],10)+n).padStart(w,'0');return(o.length===1+w&&o.charAt(1)===m[2].charAt(0))?o:'';}
+const plLes=id=>PL.d.lessons.find(l=>l.id===id);
+const plKnown=id=>!!id&&(PL.d.known.indexOf(id)>=0);
+function plLabel(l){const t=String(l.topic||'');return l.id+' · '+(t.length>58?t.slice(0,55)+'...':t||'(no topic)');}
+/* drop-down of the lessons that exist in the Lessons sheet, for one Form */
+function plOpts(form,sel){
+  const f=String(form||'');
+  let list=PL.d.lessons.filter(l=>!f||l.form===f);
+  let h='<option value="">— choose lesson —</option>'+list.map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${esc(plLabel(l))}</option>`).join('');
+  if(sel&&!list.some(l=>l.id===sel))h+=`<option value="${esc(sel)}" selected>${esc(sel)} · ${plKnown(sel)?'(not visible to you)':'(not generated yet)'}</option>`;
+  return h;
+}
+function plChip(id){
+  if(!id)return '<span class="tag warn">No lesson</span>';
+  return plKnown(id)?'<span class="tag ok">Ready</span>':'<span class="tag warn">Not generated yet</span>';
+}
+/* slots of the same day that overlap in time */
+function plOverlaps(rows){
+  const bad={};
+  rows.forEach((a,i)=>rows.forEach((b,j)=>{if(j<=i||!a.Date||a.Date!==b.Date)return;const a1=plMin(a.StartTime),a2=plMin(a.EndTime),b1=plMin(b.StartTime),b2=plMin(b.EndTime);if(a1<b2&&b1<a2){bad[i]=1;bad[j]=1;}}));
+  return bad;
+}
+
+async function pg_planner(){
+  const d=await api('getPlanner');if(!on('planner'))return;
+  PL.d=d;PL.prev=null;plDraw();
+}
+async function plReload(){const d=await guard(()=>api('getPlanner'));if(d&&on('planner')){PL.d=d;plDraw();}}
+function plTab(t){PL.tab=t;plDraw();window.scrollTo(0,0);}
+function plDraw(){
+  const tabs=[['Timetable','This week (Timetable)'],['Guide','Last week (Guide)'],['Next','Plan next week']];
+  $('main').innerHTML=`<h1>Weekly Planner</h1>
+  <p class="mut">Everything the e-RPH bot needs, in one place: pick the lessons for each class, and plan the next week in a few clicks. No need to open the spreadsheet.</p>
+  <div class="tabs">${tabs.map(t=>`<button class="${PL.tab===t[0]?'on':''}" onclick="plTab('${t[0]}')">${t[1]}</button>`).join('')}</div>
+  <div id="pl_body">${PL.tab==='Next'?plNextHtml():plListHtml(PL.tab)}</div>
+  <datalist id="pl_times">${PL.d.times.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <datalist id="pl_cls">${PL.d.classes.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
+}
+
+/* ---- slot list (Timetable and Guide tabs) ---- */
+function plListHtml(which){
+  const rows=which==='Timetable'?PL.d.timetable:PL.d.guide, isT=which==='Timetable';
+  const dates=rows.map(r=>r.Date).filter(Boolean).sort();
+  const ready=rows.filter(r=>plKnown(r.LessonID)).length;
+  const bad=plOverlaps(rows);
+  const groups={};rows.forEach((r,i)=>{(groups[r.Date||'']=groups[r.Date||'']||[]).push(i);});
+  const days=Object.keys(groups).sort();
+  const note=isT?'These are the slots the e-RPH bot reads. Changing a lesson here saves straight away.':'The Guide keeps last week\'s slots. The next week below is calculated the same way as your sheet: date +7 days, lesson +3.';
+  return `<div class="grid g4" style="margin-bottom:14px">
+   <div class="card stat"><b>${rows.length}</b><span>Slots</span></div>
+   <div class="card stat"><b>${dates.length?plShort(dates[0])+' – '+plShort(dates[dates.length-1]):'—'}</b><span>Dates covered</span></div>
+   <div class="card stat"><b>${ready}/${rows.length}</b><span>Lessons ready</span></div>
+   <div class="card stat"><b>${rows.length-ready}</b><span>Need a lesson</span></div>
+  </div>
+  <div class="card"><div class="row" style="margin:0"><div class="small mut" style="flex:3">${note}</div>
+   <div class="fit"><button class="p" onclick="plEdit('${which}',-1)">+ Add slot</button></div>
+   ${isT?'<div class="fit"><button onclick="PL.tab=\'Next\';PL.src=\'Timetable\';plDraw()">Plan next week &rarr;</button></div>':''}</div></div>
+  ${rows.length?days.map(dt=>`<div class="dayh"><b>${esc(plLong(dt))}</b><span>${groups[dt].length} slot(s)</span></div>`+groups[dt].map(i=>plSlotHtml(which,i,rows[i],bad[i])).join('')).join(''):'<div class="card mut">No slots yet. Press <b>+ Add slot</b>, or plan next week from the other tab.</div>'}`;
+}
+function plSlotHtml(which,i,r,overlap){
+  const isT=which==='Timetable',l=plLes(r.LessonID);
+  let info='';
+  if(!r.LessonID)info='<span class="err">No lesson chosen</span>';
+  else if(l)info=`<span class="mut">${esc(l.subject)}${l.parts>1?' · Part '+esc(l.part)+'/'+esc(l.parts):''} · ${tag(l.status)}</span> <a href="#" onclick="ledit('${esc(r.LessonID)}');return false">View lesson</a>`;
+  else if(plKnown(r.LessonID))info='<span class="mut">Exists, but you cannot open it</span>';
+  else info='<span class="err">Not generated yet</span> <a href="#" onclick="go(\'generate\');return false">Generate</a>';
+  const next=isT?'':`<div class="small mut">Next week: ${esc(plShort(plAdd(r.Date,7)))} · ${esc(plBump(r.LessonID,3)||'choose')}</div>`;
+  const st=isT&&PL.d.hasStatus&&r.Status?`<div title="${esc(r.Message||'')}">${tag(r.Status)}</div>`:'';
+  return `<div class="slot f${esc(r.Form)} ${overlap?'clash':''}">
+   <div class="tm"><b>${esc(r.StartTime)} – ${esc(r.EndTime)}</b><div class="small mut">${esc(plPer(r))}</div>${overlap?'<div class="small err">⚠ overlaps another slot</div>':''}</div>
+   <div class="cl"><span class="tag">Form ${esc(r.Form)}</span> <b>${esc(r.ClassName)}</b></div>
+   <div class="les"><select onchange="plSetLesson('${which}',${i},this)">${plOpts(r.Form,r.LessonID)}</select><div class="small" style="margin-top:4px">${info}</div>${next}</div>
+   <div class="st">${st}</div>
+   <div class="acts"><button onclick="plEdit('${which}',${i})">Edit</button>${isT&&r.Status?`<button onclick="plRequeue(${i})" title="Clear the bot status so this slot is processed again">Re-queue</button>`:''}<button class="d" onclick="plDel('${which}',${i})">Delete</button></div>
+  </div>`;
+}
+const plArr=w=>w==='Timetable'?PL.d.timetable:PL.d.guide;
+const plRef=r=>({row:r._row,SlotID:r.SlotID});
+async function plSetLesson(w,i,el){
+  const r=plArr(w)[i];
+  const ok=await guard(()=>api('setSlotLesson',w,plRef(r),el.value));
+  if(ok){toast('Saved '+r.ClassName+' → '+(el.value||'no lesson'));}
+  plReload();
+}
+async function plDel(w,i){
+  const r=plArr(w)[i];
+  if(!confirm('Delete '+r.ClassName+' (Form '+r.Form+') on '+plLong(r.Date)+' '+r.StartTime+'?'))return;
+  const n=await guard(()=>api('deleteSlots',w,[plRef(r)]));
+  if(n){toast('Deleted');plReload();}
+}
+async function plRequeue(i){
+  const r=PL.d.timetable[i];
+  const n=await guard(()=>api('requeueSlots',[plRef(r)]));
+  if(n){toast('Status cleared: the bot will process this slot again');plReload();}
+}
+
+/* ---- add / edit one slot ---- */
+function plEdit(w,i){
+  const r=i>=0?plArr(w)[i]:{Date:PL.d.today,StartTime:'',EndTime:'',Form:'',ClassName:'',LessonID:''};
+  PL.edit={w:w,i:i};
+  showModal(`<h2>${i>=0?'Edit slot':'Add slot'} <span class="small mut">${w==='Timetable'?'Timetable':'Guide'}</span></h2>
+  <div class="row"><div><label>Date</label><input type="date" id="p_Date" value="${esc(r.Date)}"></div>
+   <div><label>Start time</label><input id="p_Start" list="pl_times" value="${esc(r.StartTime)}" placeholder="e.g. 9:00" autocomplete="off"></div>
+   <div><label>End time</label><input id="p_End" list="pl_times" value="${esc(r.EndTime)}" placeholder="e.g. 10:20" autocomplete="off"></div></div>
+  <div class="row"><div><label>Form</label><select id="p_Form" onchange="plFormChg()">${opt(FORMS,r.Form,'Choose')}</select></div>
+   <div><label>Class</label><input id="p_Class" list="pl_cls" value="${esc(r.ClassName)}" placeholder="e.g. UNGU" autocomplete="off"></div></div>
+  <div class="row"><div><label>Lesson (from your Lessons)</label><select id="p_Lesson">${plOpts(r.Form,r.LessonID)}</select><div class="small mut" style="margin-top:4px">Only lessons of the chosen Form are listed. Not there yet? Generate it first in <a href="#" onclick="closeModal();go('generate');return false">AI Generator</a>.</div></div></div>
+  <div class="small mut">Time as written on the school timetable, e.g. <b>7:40</b> or <b>1:20</b> (afternoon without AM/PM). The Day is filled in automatically.</div>
+  <div class="row" style="margin-top:14px"><div class="fit"><button class="p" onclick="plSave()">Save</button></div><div class="fit"><button onclick="closeModal()">Cancel</button></div></div>`);
+}
+function plFormChg(){const cur=$('p_Lesson').value;$('p_Lesson').innerHTML=plOpts($('p_Form').value,cur);}
+async function plSave(){
+  const e=PL.edit,r=e.i>=0?plArr(e.w)[e.i]:{};
+  const o={_row:r._row||0,SlotID:r.SlotID||'',Date:$('p_Date').value,StartTime:$('p_Start').value.trim(),EndTime:$('p_End').value.trim(),Form:$('p_Form').value,ClassName:$('p_Class').value.trim(),LessonID:$('p_Lesson').value};
+  const ok=await guard(()=>api('saveSlot',e.w,o));
+  if(ok){closeModal();toast('Saved');plReload();}
+}
+
+/* ---- plan next week ---- */
+function plNextHtml(){
+  return `<div class="card"><h2>Plan next week</h2>
+  <p class="small mut" style="margin-top:-6px">Copies a week forward: every date moves ahead and each lesson moves on by the step below (you have 3 lessons per form each week, so +3). You can change any lesson before you apply. Nothing is saved until you press Apply.</p>
+  <div class="row">
+   <div><label>Copy from</label><select id="n_src"><option value="Timetable" ${PL.src==='Timetable'?'selected':''}>This week (Timetable)</option><option value="Guide" ${PL.src==='Guide'?'selected':''}>Last week (Guide)</option></select></div>
+   <div><label>Weeks ahead</label><input type="number" id="n_weeks" min="1" max="12" value="${PL.weeks}"></div>
+   <div><label>Lessons to move on per week</label><input type="number" id="n_step" min="0" max="9" value="${PL.step}"></div>
+   <div class="fit"><button class="p" onclick="plPreview()">Preview</button></div></div></div>
+  <div id="n_prev">${PL.prev?plPrevHtml():''}</div>`;
+}
+async function plPreview(){
+  PL.src=$('n_src').value;PL.weeks=parseInt($('n_weeks').value,10)||1;PL.step=parseInt($('n_step').value,10);if(isNaN(PL.step))PL.step=3;
+  const rows=await guard(()=>api('planNextWeek',PL.src,PL.weeks,PL.step));if(!rows||!$('n_prev'))return;
+  rows.forEach(r=>r.inc=true);PL.prev=rows;$('n_prev').innerHTML=plPrevHtml();
+  $('n_prev').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function plPrevHtml(){
+  const rows=PL.prev,use=rows.filter(r=>r.inc),bad=plOverlaps(rows);
+  const dates=use.map(r=>r.Date).filter(Boolean).sort();
+  const missing=use.filter(r=>r.LessonID&&!plKnown(r.LessonID)).length,none=use.filter(r=>!r.LessonID).length;
+  return `<div class="card"><h2>Next week: ${dates.length?esc(plShort(dates[0])+' – '+plShort(dates[dates.length-1])):''} <span class="small mut">${use.length} of ${rows.length} slots</span></h2>
+  <div class="small" style="margin-bottom:10px">${use.length-missing-none} ready${missing?` · <span class="err">${missing} not generated yet</span> (<a href="#" onclick="go('generate');return false">open AI Generator</a>)`:''}${none?` · <span class="err">${none} without a lesson</span>`:''}</div>
+  <div class="wrap"><table><tr><th></th><th>Date</th><th>Time</th><th>Form</th><th>Class</th><th>Was</th><th style="min-width:260px">Lesson</th><th></th></tr>
+  ${rows.map((r,i)=>`<tr style="${r.inc?'':'opacity:.45'}"><td><input type="checkbox" ${r.inc?'checked':''} onchange="plPrevSet(${i},'inc',this.checked)" title="Include this slot"></td>
+   <td><input type="date" value="${esc(r.Date)}" onchange="plPrevSet(${i},'Date',this.value)" style="min-width:140px"><div class="small mut">${esc(PL_DAYS[(plUtc(r.Date)||new Date(0)).getUTCDay()])}</div></td>
+   <td>${esc(r.StartTime)} – ${esc(r.EndTime)}</td><td>${esc(r.Form)}</td><td><b>${esc(r.ClassName)}</b></td><td class="mut">${esc(r.PrevLessonID||'—')}</td>
+   <td><select onchange="plPrevSet(${i},'LessonID',this.value)">${plOpts(r.Form,r.LessonID)}</select></td>
+   <td>${r.inc?plChip(r.LessonID):''}${bad[i]&&r.inc?' <span class="tag bad">overlap</span>':''}</td></tr>`).join('')}</table></div>
+  <div class="row" style="margin:14px 0 0"><div class="fit"><button class="p" onclick="plApply()">Apply as this week's Timetable</button></div><div class="fit"><button onclick="PL.prev=null;plDraw()">Cancel</button></div>
+   <div class="small mut" style="flex:3">The old Timetable is saved to the <b>Timetable_History</b> sheet first, and the Guide is updated to hold this week.</div></div></div>`;
+}
+function plPrevSet(i,k,v){
+  PL.prev[i][k]=v;
+  $('n_prev').innerHTML=plPrevHtml();
+}
+async function plApply(){
+  const rows=PL.prev.filter(r=>r.inc);
+  if(!rows.length)return toast('Tick at least one slot',true);
+  const none=rows.filter(r=>!r.LessonID).length,miss=rows.filter(r=>r.LessonID&&!plKnown(r.LessonID)).length;
+  const dates=rows.map(r=>r.Date).sort();
+  let msg='Replace the Timetable with these '+rows.length+' slots ('+plShort(dates[0])+' - '+plShort(dates[dates.length-1])+')?';
+  if(none||miss)msg+='\n\n'+(none?none+' slot(s) have no lesson. ':'')+(miss?miss+' lesson(s) are not generated yet. ':'')+'The bot cannot write those until the lesson exists.';
+  msg+='\n\nThe current Timetable is kept in Timetable_History.';
+  if(!confirm(msg))return;
+  const r=await guard(()=>api('applyWeek',rows.map(x=>({Date:x.Date,StartTime:x.StartTime,EndTime:x.EndTime,Form:x.Form,ClassName:x.ClassName,LessonID:x.LessonID})),{updateGuide:true}));
+  if(r){toast('Timetable updated: '+r.count+' slots ('+plShort(r.from)+' - '+plShort(r.to)+')');PL.prev=null;PL.tab='Timetable';plReload();}
+}
+
+/* ---------------- Language toggle: English (default) / 中文 ----------------
+   Interface-only translation layer. English strings in the code stay the source of truth;
+   in 中文 mode visible text is swapped on screen. Anything not listed stays in English.
+   No backend call, data value or element id is changed by this.                          */
+let LANG='en',i18nUsed=false,i18nQ=0;
+try{LANG=localStorage.getItem('lang')==='zh'?'zh':'en';}catch(e){}
+const ZH={
+"SMJK Katholik Melaka":"马六甲公教国民型华文中学","Malaysia AI e-RPH":"马来西亚 AI 电子 RPH",
+"Dashboard":"仪表板","AI Generator":"AI 生成器","Lesson Management":"教案管理","RPT Manager":"年度计划 (RPT) 管理","Curriculum":"课程标准","Document Importer":"文件导入","Settings":"设置",
+"AI Lesson Generator":"AI 教案生成器","RPT Manager (annual teaching plan)":"RPT 管理(年度教学计划)","Curriculum database (SK / SP)":"课程标准数据库 (SK / SP)","System Settings":"系统设置","Setup needed":"需要设置",
+"Could not start. Check access and deployment.":"无法启动。请检查权限和部署。",
+"Loading...":"加载中…",
+"Weekly Planner":"每周计划","This week (Timetable)":"本周(课程表)","Last week (Guide)":"上周(Guide)","Plan next week":"规划下周",
+"Everything the e-RPH bot needs, in one place: pick the lessons for each class, and plan the next week in a few clicks. No need to open the spreadsheet.":"e-RPH 机器人所需的一切都在这里:为每个班级选择教案,几下点击就能规划下一周。无需打开电子表格。",
+"Slots":"课节","Dates covered":"日期范围","Lessons ready":"教案已就绪","Need a lesson":"需要教案","+ Add slot":"+ 添加课节","Plan next week →":"规划下周 →",
+"Edit":"编辑","Delete":"删除","Re-queue":"重新排队","View lesson":"查看教案","Generate":"生成","No lesson":"无教案","Ready":"已就绪","Not generated yet":"尚未生成",
+"— choose lesson —":"— 选择教案 —","Edit slot":"编辑课节","Add slot":"添加课节","Date":"日期","Start time":"开始时间","End time":"结束时间","Form":"年级","Class":"班级","Lesson (from your Lessons)":"教案(来自你的 Lessons)","Choose":"选择","Cancel":"取消",
+"Copy from":"复制自","Weeks ahead":"提前几周","Lessons to move on per week":"每周推进的教案数","Preview":"预览","Lesson":"教案","Time":"时间","Was":"原教案","Apply as this week's Timetable":"应用为本周课程表",
+"No slots yet. Press + Add slot, or plan next week from the other tab.":"还没有课节。请点击 + 添加课节,或在另一个标签规划下周。",
+"Timetable":"课程表","Guide":"Guide",
+/* materials */
+"Materials":"教学材料","Teaching Materials":"教学材料","Make materials":"制作教学材料",
+"Turn a lesson into a worksheet, quiz, slides and more. Files are saved to Google Drive.":"把教案变成练习单、测验、幻灯片等。文件会保存到 Google 云端硬盘。",
+"1. Choose a lesson":"1. 选择教案","2. Choose a format":"2. 选择格式","3. Options":"3. 选项",
+"Search ID, subject, topic or week...":"搜索编号、科目、主题或周次…",
+"Difficulty":"难度","Length":"篇幅","Design":"设计","Pictures":"图片","Picture source":"图片来源",
+"Describe the material you need":"描述你需要的材料",
+"Include answer key on the last page":"在最后一页附上答案",
+"Generate material":"生成材料","Recent":"最近生成","Saved to":"保存位置",
+"Nothing generated yet.":"尚未生成任何材料。","No lessons yet.":"暂无教案。","No match.":"没有匹配项。",
+"Pick a lesson first":"请先选择教案","Describe the material you want":"请描述你想要的材料",
+"Asking the AI and building the file. With pictures this can take up to a minute...":"正在请求 AI 并生成文件。含图片时可能需要约一分钟…",
+"Open":"打开","Open Drive folder":"打开云端硬盘文件夹","Organised by subject.":"按科目整理。","All files in one folder.":"所有文件在同一文件夹。",
+"Materials settings (admin)":"教学材料设置(管理员)","Text model ID":"文字模型 ID","Image model ID (empty = no AI pictures)":"图片模型 ID(留空 = 不用 AI 图片)",
+"Subfolder per subject":"每个科目一个子文件夹","Drive folder link or ID (blank = keep)":"云端硬盘文件夹链接或 ID(留空 = 保持不变)",
+"Use / create \"e-RPH Materials\" folder":"使用 / 创建“e-RPH Materials”文件夹",
+"The AI key is shared with Settings > AI provider.":"AI 密钥与“设置 > AI 服务商”共用。",
+"Materials settings saved":"教学材料设置已保存","Folder ready":"文件夹已就绪",
+"No AI key yet. An administrator must add it (Settings > AI provider).":"尚未设置 AI 密钥。请管理员在“设置 > AI 服务商”中添加。",
+/* dashboard */
+"Total lessons":"教案总数","Approved":"已批准","Drafts (generated)":"草稿(已生成)","Legacy / untouched":"旧教案 / 未修改","RPT rows with a lesson":"已有教案的 RPT 行","AI requests today":"今日 AI 请求","RPT rows with unverified standards":"标准未验证的 RPT 行",
+"Lessons by Form":"各年级教案","Lessons by subject":"各科目教案","RPH progress by RPT week":"按 RPT 周次的 RPH 进度","Recent generation activity":"近期生成记录","None":"无","No RPT yet":"尚无 RPT","Nothing yet":"暂无","Generate lessons":"生成教案",
+/* status tags */
+"Running":"进行中","Paused":"已暂停","Cancelled":"已取消","Failed":"失败","Pending":"待处理","Legacy":"旧教案","Draft":"草稿","Done":"完成",
+/* generator */
+"Academic year":"学年","Subject":"科目","1. Class and topics":"1. 班级与主题","Pick topics from my RPT":"从我的 RPT 选择主题","Type a topic and choose SK / SP myself":"自行输入主题并选择 SK / SP",
+"2. Lesson structure":"2. 课时结构","3. Generate":"3. 生成","Teacher instructions for these lessons (optional)":"本批教案的教师指示(可选)",
+"Regenerate topics that already have lessons (keeps LessonID, saves previous version)":"重新生成已有教案的主题(保留 LessonID,并保存旧版本)",
+"Start generation":"开始生成","Recent jobs":"近期任务","Job":"任务","Scope":"范围","Status":"状态","No jobs yet":"暂无任务",
+"Upload my RPT":"上传我的 RPT","(PDF, Word or Excel) - the AI extracts the topics and standards for you":"(PDF、Word 或 Excel)— AI 会为你提取主题和标准",
+"File":"文件","Document language":"文件语言","Upload and extract":"上传并提取",
+"Uses the year, form and subject chosen above. The RPT week is only a guide; you set the real teaching week for each topic.":"使用上方所选的学年、年级和科目。RPT 周次仅供参考;你可为每个主题设定实际教学周。",
+"No RPT topics for this year, form and subject yet. Upload your RPT below, or switch to typing a topic yourself.":"此学年、年级和科目尚无 RPT 主题。请在下方上传 RPT,或改为自行输入主题。",
+"Select":"选择","All ready topics":"所有就绪主题","Clear":"清除","RPT weeks (from - to)":"RPT 周次(起 - 止)","from":"起","to":"止","Running behind? Teaching week = RPT week +":"进度落后?教学周 = RPT 周 +","Apply to all":"全部套用",
+"RPT week":"RPT 周","Topic":"主题","SK / SP":"SK / SP","Your teaching week":"你的教学周","Standard missing":"缺少标准",
+"Topics with a missing standard cannot be generated yet: add or approve that standard in Curriculum, or fix the code in RPT Manager.":"缺少标准的主题暂时无法生成:请在课程标准中新增或批准该标准,或在 RPT 管理中修正代码。",
+"There are no":"此年级和科目下","approved":"没有已批准",
+"standards for this form and subject. Standards imported from a DSKP arrive as":"的标准。从 DSKP 导入的标准状态为",
+": open":":请打开",
+", set Status to Pending, tick them (the box in the header selects all) and click":",将状态设为待处理,勾选它们(表头的方框可全选),然后点击",
+"Approve selected":"批准所选项",
+". Or upload your RPT, or ask the administrator to import the DSKP in Document Importer.":"。或者上传你的 RPT,或请管理员在文件导入中导入 DSKP。",
+"Choose a topic...":"选择主题…","Your Topic list is empty. Add topics in column A of the":"你的主题列表是空的。请在名为",
+"sheet in your spreadsheet (the optional Form and Subject columns limit a topic to one class), then press Reload.":"的工作表 A 列中添加主题(可选的 Form 和 Subject 列可将主题限定于某个班级),然后按“重新加载主题”。",
+"Topic (from your Topic sheet)":"主题(来自你的 Topic 工作表)","Reload topics":"重新加载主题",
+"SK (content standard)":"SK(内容标准)","SP (learning standard)":"SP(学习标准)","Choose SK...":"选择 SK…","Choose SP...":"选择 SP…","Second SK (optional)":"第二个 SK(可选)","Second SP (optional)":"第二个 SP(可选)","(none)":"(无)",
+"Choosing an SP fills its SK automatically. Choosing an SK narrows the SP list; leave SK empty to see every SP.":"选择 SP 会自动填入其 SK。选择 SK 会缩小 SP 列表;SK 留空则显示所有 SP。",
+"Uploading and reading the document...":"正在上传并读取文件…","rows found":"行已找到",
+"No new topics found (already imported, or nothing readable).":"未发现新主题(已导入过,或内容无法读取)。",
+"Choose a file":"请选择文件","Tick at least one topic first":"请先勾选至少一个主题","Choose a topic from the list":"请从列表中选择主题","Choose an SP (the SK is filled automatically)":"请选择 SP(SK 会自动填入)","Enter the first week":"请输入起始周",
+"topic will be generated as one lesson.":"个主题将生成为一节教案。","topic will be generated as":"个主题将生成为","lessons.":"节教案。","lessons":"节教案",
+"Pause":"暂停","Resume":"继续","Retry failed":"重试失败项","Review lessons":"查看教案",
+"You can close this page: generation continues in the background and can be resumed.":"你可以关闭此页面:生成会在后台继续,并可随时恢复。",
+/* structure */
+"One lesson per topic":"每个主题一节教案","(length from RPT / timetable)":"(时长取自 RPT / 课程表)","Split each topic into several lessons":"将每个主题拆分为多节教案",
+"Quick layouts":"快速布局","Standard week: Double + Double + Single":"标准一周:双节 + 双节 + 单节","Double + Single":"双节 + 单节","5 x Single":"5 × 单节",
+"Or split into":"或拆分为","lessons, each a":"节教案,每节为","Apply":"套用","+ Add lesson":"+ 新增一节",
+/* lessons page */
+"Week":"周","Month":"月份","Search topic / ID":"搜索主题 / ID","All":"全部","Filter":"筛选","Export filtered to Excel":"导出筛选结果 (Excel)","Export filtered to PDF":"导出筛选结果 (PDF)",
+"Part":"部分","Lang":"语言","Language":"语言","Select lessons first":"请先选择教案","Preparing export...":"正在准备导出…",
+"Download":"下载","Open in Drive":"在云端硬盘中打开","The file has one sheet named Lessons with the exact 13 columns A:M.":"该文件含一个名为 Lessons 的工作表,正好是 A:M 共 13 列。","Close":"关闭",
+"LessonID":"教案编号","Objective":"学习目标","SuccessCriteria":"成功标准","Activities":"活动","Reflection":"反思",
+"Unlock standards (only to correct a mistake)":"解锁标准(仅用于更正错误)","Regenerate with AI":"用 AI 重新生成","(standards, Topic and untouched fields stay as they are)":"(标准、主题和未勾选的字段保持不变)",
+"Regenerate selected":"重新生成所选项","Save":"保存","Approve":"批准","Duplicate":"复制","Versions":"版本历史","Delete draft":"删除草稿",
+"Optional instruction, e.g. more speaking tasks, group work":"可选指示,例如:更多口语任务、小组活动",
+"Saved":"已保存","Deleted":"已删除","Restored":"已恢复","Generating...":"生成中…","Tick at least one field":"请至少勾选一个字段",
+"Restore this version? The current text is saved first.":"恢复此版本?当前内容会先被保存。",
+"Version":"版本","When":"时间","Who":"用户","Reason":"原因","Restore":"恢复","Back":"返回","No earlier versions":"没有更早的版本",
+/* table pages */
+"One row = one topic (the Week is only a guide: you choose the real teaching week when generating). SK/SP hold the codes only (e.g. 2.1 and 2.1.1); the official wording is copied from the approved Curriculum.":"一行 = 一个主题(周次仅供参考:生成时可自行选择实际教学周)。SK/SP 只填代码(如 2.1 和 2.1.1);官方文字会从已批准的课程标准中复制。",
+"Only Approved standards can be used for generation. Imported DSKP rows arrive as Pending: check the Verified flag, correct, then approve.":"只有已批准的标准才能用于生成。导入的 DSKP 行状态为待处理:请检查“已验证”标记、更正后再批准。",
+"Year":"学年","Search":"搜索","Add row":"新增一行","Paste from Excel":"从 Excel 粘贴","Auto-fill missing SK / SP":"自动填充缺失的 SK / SP","Fix empty SK / re-check":"修复空 SK / 重新检查","Delete selected":"删除所选项",
+"Fill empty SP / SK with the approved standards used least so far":"用使用次数最少的已批准标准填充空白的 SP / SK",
+"Fill an empty SK from its SP code (2.1.1 -> 2.1) and re-check against Curriculum":"根据 SP 代码填充空白 SK(2.1.1 -> 2.1),并重新对照课程标准检查",
+"Select all":"全选","Verified":"已验证","Type":"类型","Code":"代码","Text":"内容",
+"Auto-fill done":"自动填充完成","Filling...":"填充中…","Select rows first":"请先选择行","New row":"新增一行","(auto)":"(自动)",
+"Edit any row in RPT Manager to choose a different standard. Auto-filled rows are marked in SourceDoc.":"可在 RPT 管理中编辑任意一行以选择其他标准。自动填充的行会在 SourceDoc 中标注。",
+"Text must start with the code and be copied exactly from the official DSKP, e.g. \"2.1.1 Ask about and give detailed information...\".":"内容必须以代码开头,并与官方 DSKP 完全一致,例如 \"2.1.1 Ask about and give detailed information...\"。",
+"Enter SK/SP as codes. They must exist as approved standards, otherwise generation is blocked for this row.":"请以代码填写 SK/SP。它们必须是已批准的标准,否则此行无法生成。",
+"Paste RPT rows from Excel":"从 Excel 粘贴 RPT 行",
+"Copy the cells including the header row. Recognised headers: Week, Month, LessonNo, Class, Topic, SK, SP, SK2, SP2, DurationMin, Language (Year, Form, Subject come from below).":"请复制包含表头的单元格。可识别的表头:Week、Month、LessonNo、Class、Topic、SK、SP、SK2、SP2、DurationMin、Language(Year、Form、Subject 取自下方)。",
+"Import":"导入",
+/* importer */
+"DSKP defines the official standards. RPT is the school's teaching sequence. They are imported separately and always land as":"DSKP 定义官方标准,RPT 是学校的教学顺序。两者分开导入,并一律以",
+"for your review.":"状态进入,等待你审核。",
+"Document type":"文件类型","RPT (school plan)":"RPT(学校计划)","DSKP (official standards)":"DSKP(官方标准)","File (PDF, Word, Excel; up to ~30 MB)":"文件(PDF、Word、Excel;最大约 30 MB)",
+"Recent documents":"近期文件","Name":"名称","Rows":"行数",
+"Pending standard(s) extracted.":"项待处理标准已提取。","Review them now:":"立即审核:","Open Curriculum (Pending)":"打开课程标准(待处理)",
+"Verified = Y means the code and wording were found in the source text.":"Verified = Y 表示代码和文字在源文本中找到。",
+"topic(s) added to the RPT and ready to use in the AI Generator":"个主题已加入 RPT,可在 AI 生成器中使用","standard(s) added to Curriculum from the RPT wording":"项标准已根据 RPT 文字加入课程标准",
+"Open AI Generator":"打开 AI 生成器","Review in RPT Manager":"在 RPT 管理中查看",
+"(the rest were imported). Upload the same file again to retry only the missing rows.":"(其余部分已导入)。再次上传同一文件即可只重试缺失的行。",
+/* settings */
+"AI provider":"AI 服务商","Provider":"服务商","Model":"模型","Endpoint (optional / required for custom)":"接口地址(可选 / 自定义时必填)",
+"(saved on server)":"(已保存在服务器)","(not set)":"(未设置)","Leave blank to keep the current key":"留空则保留当前密钥","Paste key":"粘贴密钥",
+"Temperature":"温度","Max output tokens":"最大输出 token","Retries":"重试次数","Parallel requests":"并行请求数","Daily request limit":"每日请求上限",
+"Default language (BI/BM)":"默认语言 (BI/BM)","Default duration (min) if timetable has none":"默认时长(分钟,课程表无数据时使用)","Minutes per period (split lessons)":"每节课分钟数(拆分教案用)","Use an existing lesson as style example":"使用现有教案作为风格示例",
+"Extra generation instructions for every lesson":"适用于每个教案的额外生成指示","Activities heading 1":"活动标题 1","Heading 2":"标题 2","Heading 3":"标题 3",
+"Save settings":"保存设置","Test connection":"测试连接","Only an administrator can change these settings.":"只有管理员可以更改这些设置。","Settings saved":"设置已保存","Testing...":"测试中…",
+"Teachers and access":"教师与权限","If this list is empty, the owner has full access. Once you add anyone, only listed users can open the app.":"若此名单为空,拥有者拥有完整权限。一旦添加任何人,只有名单中的用户才能打开本应用。",
+"Email":"电子邮件","Role":"角色","Active":"启用","Remove":"移除","Add / update":"新增 / 更新",
+"Subjects (pedagogy guidance used in prompts)":"科目(提示词中使用的教学指引)","Default lang":"默认语言","Guidance":"指引","Add subject":"新增科目",
+"Maintenance":"维护","Check Lessons schema":"检查 Lessons 结构","Back up spreadsheet now":"立即备份电子表格","Backing up...":"备份中…","Done:":"完成:","open backup":"打开备份",
+"Subject (as in Lessons, e.g. ENGLISH)":"科目(与 Lessons 中一致,例如 ENGLISH)","Short code":"简码","Default language":"默认语言","Pedagogy guidance for the AI":"给 AI 的教学指引",
+"Custom (OpenAI-compatible)":"自定义(兼容 OpenAI)",
+/* planner notes, days */
+
+"A folder \"e-RPH Materials\" is created in Drive on first use.":"首次使用时会在云端硬盘中创建“e-RPH Materials”文件夹。",
+"e.g. A gap-fill dialogue about booking a homestay, with a word bank":"例如:关于预订民宿的对话填空,附词语库",
+"These are the slots the e-RPH bot reads. Changing a lesson here saves straight away.":"这些是 e-RPH 机器人读取的课节。在此更改教案会立即保存。",
+"The Guide keeps last week's slots. The next week below is calculated the same way as your sheet: date +7 days, lesson +3.":"Guide 保存上周的课节。下周按与工作表相同的方式计算:日期 +7 天,教案 +3。",
+"No slots yet. Press":"还没有课节。请点击",
+", or plan next week from the other tab.":",或在另一个标签规划下周。",
+"No date":"无日期","No lesson chosen":"未选择教案","Exists, but you cannot open it":"教案存在,但你无法打开",
+"⚠ overlaps another slot":"⚠ 与另一课节时间重叠","overlap":"重叠",
+"Clear the bot status so this slot is processed again":"清除机器人状态,让此课节重新处理",
+"Only lessons of the chosen Form are listed. Not there yet? Generate it first in":"只列出所选年级的教案。找不到?请先生成:",
+"Time as written on the school timetable, e.g.":"时间按学校课程表填写,例如",
+"or":"或","(afternoon without AM/PM). The Day is filled in automatically.":"(下午时间不写 AM/PM)。星期会自动填写。",
+"e.g. 9:00":"例如 9:00","e.g. 10:20":"例如 10:20","e.g. UNGU":"例如 UNGU",
+"Copies a week forward: every date moves ahead and each lesson moves on by the step below (you have 3 lessons per form each week, so +3). You can change any lesson before you apply. Nothing is saved until you press Apply.":"将一周向后复制:日期顺延,教案按下方步数推进(每个年级每周 3 节,所以是 +3)。套用前可更改任何教案。按下应用后才会保存。",
+"open AI Generator":"打开 AI 生成器","Include this slot":"包含此课节",
+"The old Timetable is saved to the":"旧课程表会先保存到","sheet first, and the Guide is updated to hold this week.":"工作表,Guide 也会更新为本周内容。",
+"Status cleared: the bot will process this slot again":"状态已清除:机器人将重新处理此课节",
+"Tick at least one slot":"请至少勾选一个课节",
+"Sunday":"星期日","Monday":"星期一","Tuesday":"星期二","Wednesday":"星期三","Thursday":"星期四","Friday":"星期五","Saturday":"星期六"
+,"A material is still being generated":"教学材料仍在生成中","Doc":"文档","Slides":"幻灯片"
+};
+const ZP=[];
+function P(re,f){ZP.push([re,f]);}
+const ZK={Single:"单节",Double:"双节",Triple:"三节",Quadruple:"四节"};
+const TAIL=/(\d+) selected, (\d+) skipped because lessons already exist \(tick Regenerate to redo them\)\. AI requests today: (.+)$/;
+function tailZh(m){return "已选 "+m[1]+" 个,"+m[2]+" 个因已有教案而跳过(勾选“重新生成”可重做)。今日 AI 请求:"+m[3];}
+P(/^Approved standards(?: \(\+(\d+) pending\))?$/,m=>"已批准标准"+(m[1]?"(另有 "+m[1]+" 项待处理)":""));
+P(/^(\d+) RPT row\(s\) for this class are still Pending and hidden here\. Approve them in RPT Manager\.$/,m=>m[1]+" 行此班级的 RPT 仍为待处理,已在此隐藏。请在 RPT 管理中批准。");
+P(/^(\d+) lesson\(s\) exist$/,m=>"已有 "+m[1]+" 节教案");
+P(/^(SK2?|SP2?) is empty$/,m=>m[1]+" 为空");
+P(/^(SK2?|SP2?) (\S+) is not approved in Curriculum$/,m=>m[1]+" "+m[2]+" 未在课程标准中获批准");
+P(/^Extracting part (\d+) of (\d+)\.\.\.$/,m=>"正在提取第 "+m[1]+" / "+m[2]+" 部分…");
+P(/^\((\d+) part\(s\) skipped\)$/,m=>"(已跳过 "+m[1]+" 部分)");
+P(/^\((\d+) failed\)$/,m=>"("+m[1]+" 项失败)");
+P(/^(\d+) part\(s\) could not be read$/,m=>m[1]+" 部分无法读取");
+P(/^(\d+) topic\(s\) added(?:, (\d+) standard\(s\) added to Curriculum)?$/,m=>"已新增 "+m[1]+" 个主题"+(m[2]?",并向课程标准新增 "+m[2]+" 项标准":""));
+P(/^(\d+) topic\(s\) loaded$/,m=>"已加载 "+m[1]+" 个主题");
+P(/^(\d+) topic\(s\) selected$/,m=>"已选 "+m[1]+" 个主题");
+P(/^Teaching weeks set to RPT week (.+)$/,m=>"教学周已设为 RPT 周 "+m[1]);
+P(/^topic\(s\) will be generated, each split into lessons of (.+) =$/,m=>"个主题将生成,每个主题拆分为课时:"+m[1]+" =");
+P(new RegExp("^lessons in total\\. "+TAIL.source),m=>"节教案。"+tailZh(m));
+P(new RegExp("^topic\\(s\\) will be generated as one lesson each\\. "+TAIL.source),m=>"个主题将各生成一节教案。"+tailZh(m));
+P(/^(\d+) topic\(s\) cannot be generated yet:$/,m=>m[1]+" 个主题暂时无法生成:");
+P(/^Week (\d+)$/,m=>"第 "+m[1]+" 周");
+P(/^(\d+) done, (\d+) failed, (\d+) waiting of (\d+) topic\(s\)\. Requests today: (\d+)\.$/,m=>"已完成 "+m[1]+",失败 "+m[2]+",等待 "+m[3]+",共 "+m[4]+" 个主题。今日请求:"+m[5]+"。");
+P(/^(Single|Double|Triple|Quadruple) - (\d+) periods? \((\d+) min\)$/,m=>ZK[m[1]]+" - "+m[2]+" 节课("+m[3]+" 分钟)");
+P(/^Lesson (\d+)$/,m=>"第 "+m[1]+" 节");
+P(/^(\d+) lesson\(s\): (\d+) double, (\d+) single(?:, (\d+) longer)? — (\d+) periods = (\d+) min per topic$/,m=>m[1]+" 节教案:"+m[2]+" 个双节、"+m[3]+" 个单节"+(m[4]?"、"+m[4]+" 个更长":"")+" — 共 "+m[5]+" 节课 = 每个主题 "+m[6]+" 分钟");
+P(/^The AI plans all lessons of a topic as one sequence \(e\.g\. introduce, practise, apply\) so they do not repeat each other\. Period length: (\d+) min \(change in Settings\)\. Max 10 lessons per topic\.$/,m=>"AI 会把同一主题的所有教案规划为一个连贯的教学序列(如:引入、练习、应用),避免内容重复。每节课 "+m[1]+" 分钟(可在设置中更改)。每个主题最多 10 节教案。");
+P(/^(\d+) lesson\(s\)$/,m=>m[1]+" 节教案");
+P(/^(\d+) row\(s\)$/,m=>m[1]+" 行");
+P(/^(\d+) approved$/,m=>"已批准 "+m[1]+" 项");
+P(/^Export ready \((\d+) lessons\)$/,m=>"导出完成(共 "+m[1]+" 节教案)");
+P(/^(.+) \(official - locked\)$/,m=>m[1]+"(官方 - 已锁定)");
+P(/^Focus: (.+)$/,m=>"重点:"+m[1]);
+P(/^Created (.+)$/,m=>"已创建 "+m[1]);
+P(/^Regenerated: (.+)$/,m=>"已重新生成:"+m[1]);
+P(/^Saved (.+)$/,m=>"已保存 "+m[1]);
+P(/^Versions of (.+)$/,m=>m[1]+" 的版本历史");
+P(/^Edit (.+)$/,m=>"编辑 "+m[1]);
+P(/^Delete draft (.+)\? A version is kept in history\.$/,m=>"删除草稿 "+m[1]+"?版本历史中会保留一份。");
+P(/^Delete (\d+) row\(s\)\?$/,m=>"删除 "+m[1]+" 行?");
+P(/^Remove (.+)\?$/,m=>"移除 "+m[1]+"?");
+P(/^(\d+) RPT row\(s\) updated$/,m=>"已更新 "+m[1]+" 行 RPT");
+P(/^(\d+) SP filled, (\d+) SK filled from SP$/,m=>"已填充 "+m[1]+" 个 SP,并根据 SP 填充 "+m[2]+" 个 SK");
+P(/^Skipped \(no approved SP in Curriculum\): (.+)$/,m=>"已跳过(课程标准中没有已批准的 SP):"+m[1]);
+P(/^(\d+) rows added(?:, (\d+) have standards missing from Curriculum)?$/,m=>"已新增 "+m[1]+" 行"+(m[2]?",其中 "+m[2]+" 行的标准不在课程标准中":""));
+P(/^Done: (.+)$/,m=>"完成:"+m[1]);
+P(/^Auto-fill the empty SP \(and SK\) for: ([\s\S]+)\?\n\nStandards used least often so far are filled first; ties are picked at random\. Rows that already have an SP are not changed, and you can edit every row afterwards\.$/,
+  m=>"自动填充以下范围中空白的 SP(及 SK):"+m[1].replace("ALL forms and subjects","所有年级和科目")+"?\n\n使用次数最少的标准优先填充;并列时随机选取。已有 SP 的行不会改变,之后你仍可编辑每一行。");
+
+const zhForm=n=>'中'+('一二三四五'[n-1]||n);
+P(/^Form ([1-5])$/,m=>zhForm(+m[1]));
+P(/^(.+) · Week (.+)$/,m=>m[1]+" · 第 "+m[2]+" 周");
+P(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) · (\d+) (\w{3}) (\d{4})$/,
+  m=>m[4]+"年"+(PL_MON.indexOf(m[3])+1)+"月"+m[2]+"日 "+ZH[m[1]]);
+P(/^(\d+) slot\(s\)$/,m=>m[1]+" 个课节");
+P(/^(\d+) min(?: · (\d+) periods?)?$/,m=>m[1]+" 分钟"+(m[2]?" · "+m[2]+" 节课":""));
+P(/^(.+) · Part (\d+)\/(\d+) ·$/,m=>m[1]+" · 第 "+m[2]+"/"+m[3]+" 部分 ·");
+P(/^Next week:\s*(.*)$/,m=>"下周:"+m[1].replace('choose','请选择'));
+P(/^(\d+) of (\d+) slots$/,m=>m[2]+" 个课节中的 "+m[1]+" 个");
+P(/^(\d+) ready( ·)?$/,m=>m[1]+" 个已就绪"+(m[2]||""));
+P(/^(\d+) not generated yet$/,m=>m[1]+" 个尚未生成");
+P(/^(\d+) without a lesson$/,m=>m[1]+" 个没有教案");
+P(/^(\S+) · \(not generated yet\)$/,m=>m[1]+" ·(尚未生成)");
+P(/^(\S+) · \(not visible to you\)$/,m=>m[1]+" ·(你无权查看)");
+P(/^Timetable updated: (\d+) slots \((.+)\)$/,m=>"课程表已更新:"+m[1]+" 个课节("+m[2]+")");
+P(/^Delete (.+) \(Form (\d+)\) on (.+) (\S+)\?$/,m=>"删除 "+m[1]+"("+zhForm(+m[2])+")在 "+(trCore(m[3])||m[3])+" "+m[4]+" 的课节?");
+P(/^Replace the Timetable with these (\d+) slots \((.+)\)\?(?:\n\n(?:(\d+) slot\(s\) have no lesson\. )?(?:(\d+) lesson\(s\) are not generated yet\. )?The bot cannot write those until the lesson exists\.)?\n\nThe current Timetable is kept in Timetable_History\.$/,
+  m=>"用这 "+m[1]+" 个课节("+m[2]+")替换课程表?"+
+     (m[3]||m[4]?"\n\n"+(m[3]?m[3]+" 个课节没有教案。":"")+(m[4]?m[4]+" 个教案尚未生成。":"")+"教案存在后机器人才能填写。":"")+
+     "\n\n当前课程表会保存在 Timetable_History。");
+
+function trCore(t){
+  if(Object.prototype.hasOwnProperty.call(ZH,t))return ZH[t];
+  for(let i=0;i<ZP.length;i++){const m=ZP[i][0].exec(t);if(m)return ZP[i][1](m);}
+  if(t.indexOf('; ')>0){let hit=false;const o=t.split('; ').map(x=>{const r=trCore(x);if(r!==null){hit=true;return r;}return x;});if(hit)return o.join(';');}
+  return null;
+}
+function trText(s){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(!m[2])return null;const r=trCore(m[2]);return r===null?null:m[1]+r+m[3];}
+/* remember the original on the node, show the translation (or the original again) */
+function i18nSet(h,k,cur,set){
+  let st=h[k];
+  if(st&&cur===st.t){if(st.l===LANG)return;}else st=h[k]={o:cur,t:cur,l:''};
+  let next=st.o;if(LANG==='zh'){const r=trText(st.o);if(r!==null)next=r;}
+  if(cur!==next)set(next);
+  st.t=next;st.l=LANG;
+}
+function i18nWalk(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(n.nodeType===1&&(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='TEXTAREA'||n.hasAttribute('data-notr')))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;}});
+  let n;
+  while((n=w.nextNode())){
+    if(n.nodeType===3){if(/\S/.test(n.nodeValue))i18nSet(n,'__i',n.nodeValue,v=>{n.nodeValue=v;});continue;}
+    /* an <option> without a value attribute uses its text as value: pin it first so translating never changes the data sent to the server */
+    if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.value);
+    ['placeholder','title'].forEach(a=>{if(n.hasAttribute(a))i18nSet(n,'__a_'+a,n.getAttribute(a),v=>n.setAttribute(a,v));});
+  }
+}
+const i18nObs=new MutationObserver(()=>{if(i18nQ)return;i18nQ=requestAnimationFrame(()=>{i18nQ=0;i18nRun();});});
+function i18nRun(){
+  i18nObs.disconnect();
+  try{if(LANG==='zh'||i18nUsed){
+    i18nWalk(document.body);
+    /* the walker skips text boxes (their content is data), so translate their hints here */
+    document.querySelectorAll('textarea[placeholder]').forEach(n=>i18nSet(n,'__a_placeholder',n.getAttribute('placeholder'),v=>n.setAttribute('placeholder',v)));
+  }}
+  finally{i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+}
+function setLang(l){
+  LANG=l==='zh'?'zh':'en';
+  try{localStorage.setItem('lang',LANG);}catch(e){}
+  document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  if(LANG==='zh')i18nUsed=true;
+  i18nRun();
+}
+/* confirm() dialogs are translated too */
+const _confirm=window.confirm.bind(window);
+window.confirm=function(m){return _confirm(LANG==='zh'?(trText(String(m))||m):m);};
+setLang(LANG);
+
+init();
+</script>
+</body>
+</html>

@@ -39,3 +39,25 @@ Always read the preview first.
 
 ## Honest limits
 The crawler and the multi-class selection have not yet run against live AppSheet; run `python inspect_appsheet.py --dry-run --login` first and check the output.
+
+## The web app (apps_script_app/)
+
+This is the full "Malaysia AI e-RPH" web app, ported to the ERPH MAESTRO V2 sheet: Dashboard, AI Lesson Generator,
+Lesson Management, Teaching Materials, RPT Manager, Curriculum, Document Importer, Teachers/Settings, Weekly Planner,
+plus a new **AppSheet** page with the **Re-inspect** and **Fill AppSheet now** buttons.
+
+Files: `Code.gs`, `Planner.gs`, `Materials.gs`, `Inspect.gs`, `Index.html`.
+
+Install (once):
+1. Open the ERPH MAESTRO V2 sheet > Extensions > Apps Script.
+2. Create the four .gs files and `Index.html` with the same names and paste the contents from this folder.
+3. Services (+) > add **Drive API** (v3).
+4. Run `setup` once and accept the permissions (only you can do this step).
+5. Deploy > New deployment > Web app (execute as you; access as you choose).
+6. Optional, for instant buttons: Project Settings > Script properties: `GITHUB_REPO` = `sivaramanrajamanickam/CHS_RPH_MASTER`, `GITHUB_TOKEN` = fine-grained token (this repo only, Actions read/write).
+
+Data model shared by the app and the bot: Timetable (one row per slot, joined to Lessons by SelectedLessonID),
+Lessons (library), Curriculum (SK/SP). The bot writes Status/ProcessedAt/Message back on Timetable.
+
+Honest limits: the app code has been ported but not yet run end to end in the new project; the crawler needs one
+existing week (keep M1); multi-class and "create missing week" paths are untested live.

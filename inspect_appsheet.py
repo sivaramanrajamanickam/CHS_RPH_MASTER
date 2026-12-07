@@ -122,20 +122,20 @@ def crawl(page, forms, subject, week):
 
 
 def curriculum_rows(rows, today):
-    sp_by_sk = {}
-    for field, form, subj, parent, opt in rows:
-        if field == "SP":
-            sp_by_sk.setdefault((form, subj, parent), []).append(opt)
+    """Dropdown options -> Curriculum rows in the web app's schema (Text keeps the code, as the dropdown shows it)."""
     out = []
     for field, form, subj, parent, opt in rows:
-        if field != "SK":
+        if field not in ("SK", "SP"):
             continue
         m = CODE_RE.match(opt)
-        sk_code, sk_text = (m.group(1), m.group(2).strip()) if m else ("", opt)
-        for sp in sp_by_sk.get((form, subj, opt), []) or [""]:
-            m2 = CODE_RE.match(sp)
-            sp_code, sp_text = (m2.group(1), m2.group(2).strip()) if m2 else ("", sp)
-            out.append([form, subj, sk_code, sk_text, sp_code, sp_text, "", f"AppSheet dropdown, inspected {today}", today])
+        if not m:
+            continue                    # e.g. the grammar placeholder: no standard code, so no Curriculum row
+        code = m.group(1)
+        out.append({
+            "Form": form, "Subject": subj, "Type": field, "Code": code, "Text": opt,
+            "ParentSK": ".".join(code.split(".")[:2]) if field == "SP" else "",
+            "SourceDoc": f"AppSheet dropdown, inspected {today}", "Status": "Approved", "Verified": "Y",
+        })
     return out
 
 
@@ -196,7 +196,7 @@ def main():
     sheet_v2.write_options(merged, today)
     sheet_v2.log_changes(stamp, added, removed)
     sheet_v2.replace_curriculum_rows(
-        curriculum_rows(rows, today), "AppSheet dropdown", {(f, args.subject) for f in forms})
+        curriculum_rows(rows, today), "AppSheet dropdown", {(f, args.subject.upper()) for f in forms})
     result = "OK WITH CHANGES" if (added or removed) else "OK"
     if fails:
         result = "OK WITH CHANGES" if (added or removed) else "OK"

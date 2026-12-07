@@ -92,99 +92,106 @@ def _col(header, name):
     return low.index(name.lower()) if name.lower() in low else None
 
 
-def read_lessons():
-    """Returns (worksheet, header, rows) where rows = list of (sheet_row_number, formatted_values, raw_values)."""
-    ws = spreadsheet().worksheet("Lessons")
+# ---- data layer: the Timetable (one row per class slot) joined to the Lessons library, as the web app writes them ----
+STATUS_COLS = ["Status", "ProcessedAt", "Message"]
+
+
+def _read_tab(name):
+    """(worksheet, header, formatted rows, raw rows) of one tab."""
+    ws = spreadsheet().worksheet(name)
     shown = ws.get_all_values()
     raw = ws.get_all_values(value_render_option="UNFORMATTED_VALUE")
     header = [h.strip() for h in shown[0]] if shown else []
-    rows = []
-    for index, values in enumerate(shown[1:], start=2):
-        raw_values = raw[index - 1] if index - 1 < len(raw) else []
-        rows.append((index, values, raw_values))
-    return ws, header, rows
+    return ws, header, shown[1:], raw[1:]
 
 
-def build_job(header, values, raw_values, row_number, order="DMY"):
-    """One Lessons row -> (slot, lesson) dicts with the keys the bot's form-filling code expects."""
-    def get(name):
-        i = _col(header, name)
-        return values[i].strip() if i is not None and i < len(values) else ""
-
-    di = _col(header, "Date")
-    raw_date = raw_values[di] if di is not None and di < len(raw_values) else ""
-    date_text = as_date(raw_date, get("Date"), order)
-    slot_id = f"R{row_number}"
-    slot = {
-        "SlotID": slot_id, "SelectedLessonID": slot_id, "Date": date_text,
-        "StartTime": get("Start"), "EndTime": get("End"), "Form": get("Tingkatan"),
-        "ClassName": get("Class"), "Status": get("Status").upper(),
-    }
-    lesson = {
-        "Week": get("Week"), "Subject": get("Subject") or "ENGLISH", "Topic": get("Tema/Bidang/Tajuk"),
-        "SK": get("SK"), "SP": get("SP"), "SK2": "", "SP2": "", "Objective": get("Objektif"),
-        "SuccessCriteria": get("Kriteria Kejayaan"), "Activities": get("Aktiviti PdPC"),
-        "Reflection": get("Refleksi"), "Language": get("Language") or setting("Default language (Pilih Bahasa)", "BI"),
-    }
-    return slot, lesson
+def _cell(header, values, name):
+    i = _col(header, name)
+    return values[i].strip() if i is not None and i < len(values) else ""
 
 
 def load_jobs(log=print, skip_statuses=SKIP_STATUSES):
+    """Pending Timetable slots joined to their lesson text. Returns [(slot, lesson)] as pandas Series."""
     import pandas as pd
     order = setting("Date order for text dates", "DMY")
-    ws, header, rows = read_lessons()
-    missing = [c for c in REQUIRED if _col(header, c) is None]
+    _ws, th, trows, traw = _read_tab("Timetable")
+    _lw, lh, lrows, _lraw = _read_tab("Lessons")
+    need = ["SlotID", "Date", "StartTime", "EndTime", "Form", "ClassName", "SelectedLessonID"]
+    missing = [c for c in need if _col(th, c) is None]
     if missing:
-        raise RuntimeError(f"The Lessons tab is missing columns: {', '.join(missing)}")
+        raise RuntimeError(f"The Timetable tab is missing columns: {', '.join(missing)}")
+    if _col(lh, "LessonID") is None:
+        raise RuntimeError("The Lessons tab must have a LessonID column.")
+    lessons = {}
+    for values in lrows:
+        lid = _cell(lh, values, "LessonID").upper()
+        if lid:
+            lessons[lid] = {h: (values[i].strip() if i < len(values) else "") for i, h in enumerate(lh) if h}
+    di = _col(th, "Date")
     jobs = []
-    for row_number, values, raw_values in rows:
+    for index, values in enumerate(trows):
         if not any(v.strip() for v in values):
             continue
-        slot, lesson = build_job(header, values, raw_values, row_number, order)
-        if slot["Status"] in skip_statuses:
-            log(f"Skipping {slot['Status']} Lessons row {row_number}"
-                + (" (clear the Status cell to retry it)" if slot["Status"] == "NEEDS_REVIEW" else ""))
+        slot_id = _cell(th, values, "SlotID")
+        status = _cell(th, values, "Status").upper()
+        lesson_id = _cell(th, values, "SelectedLessonID").upper()
+        if status in skip_statuses:
+            log(f"Skipping {status} SlotID={slot_id}" + (" (clear the Status cell to retry it)" if status == "NEEDS_REVIEW" else ""))
             continue
-        needed = {"Date": "Date", "Start": "StartTime", "End": "EndTime", "Tingkatan": "Form", "Class": "ClassName"}
-        problems = [name for name, key in needed.items() if not str(slot.get(key, "")).strip()]
+        if not lesson_id:
+            log(f"Skipping SlotID={slot_id}: SelectedLessonID is blank")
+            continue
+        raw_row = traw[index] if index < len(traw) else []
+        raw_date = raw_row[di] if di is not None and di < len(raw_row) else ""
+        slot = {
+            "SlotID": slot_id, "SelectedLessonID": lesson_id,
+            "Date": as_date(raw_date, _cell(th, values, "Date"), order),
+            "StartTime": _cell(th, values, "StartTime"), "EndTime": _cell(th, values, "EndTime"),
+            "Form": _cell(th, values, "Form"), "ClassName": _cell(th, values, "ClassName"), "Status": status,
+        }
+        problems = [k for k in ("Date", "StartTime", "EndTime", "Form", "ClassName") if not slot[k]]
         if problems:
-            push_status(slot["SlotID"], "FAILED", "Missing or unreadable: " + ", ".join(problems))
-            log(f"Lessons row {row_number}: missing {problems}; marked FAILED.")
+            push_status(slot_id, "FAILED", "Missing or unreadable: " + ", ".join(problems))
+            log(f"SlotID={slot_id}: missing {problems}; marked FAILED.")
             continue
+        lesson = lessons.get(lesson_id)
+        if lesson is None:
+            push_status(slot_id, "FAILED", f"LessonID {lesson_id!r} was not found in Lessons.")
+            log(f"SlotID={slot_id}: LessonID {lesson_id!r} not found; marked FAILED.")
+            continue
+        lesson = dict(lesson)
+        lesson["Language"] = lesson.get("Language") or setting("Default language (Pilih Bahasa)", "BI")
         jobs.append((pd.Series(slot), pd.Series(lesson)))
     if not jobs:
-        log("No pending Lessons rows were found. Nothing to do.")
+        log("No pending Timetable rows were found. Nothing to do.")
     return jobs
 
 
 def count_pending():
-    ws, header, rows = read_lessons()
+    _ws, th, trows, _raw = _read_tab("Timetable")
     n = 0
-    for _, values, _raw in rows:
-        if not any(v.strip() for v in values):
+    for values in trows:
+        if not _cell(th, values, "SelectedLessonID"):
             continue
-        i = _col(header, "Status")
-        status = values[i].strip().upper() if i is not None and i < len(values) else ""
-        if status not in SKIP_STATUSES:
+        if _cell(th, values, "Status").upper() not in SKIP_STATUSES:
             n += 1
     return n
 
 
 def push_status(slot_id, status, message=""):
     import gspread
-    ws = spreadsheet().worksheet("Lessons")
+    ws = spreadsheet().worksheet("Timetable")
     header = [h.strip() for h in ws.row_values(1)]
-    row = int(str(slot_id).lstrip("R"))
-    flags = ""
-    if "[GUESSED]" in message or "GUESSED" in message:
-        flags = "GUESSED"
-    elif "[CHECK]" in message or "VERIFY" in message or "CHECK picks" in message:
-        flags = "CHECK"
+    ids = [v.strip() for v in ws.col_values(_col(header, "SlotID") + 1)]
+    if slot_id not in ids:
+        raise RuntimeError(f"SlotID {slot_id!r} not found in the Timetable.")
+    row = ids.index(slot_id) + 1
     cells = []
-    for name, value in (("Status", status), ("Message", message), ("Match flags", flags), ("Updated at", now_text())):
+    for name, value in (("Status", status), ("ProcessedAt", now_text()), ("Message", message)):
         i = _col(header, name)
-        if i is not None:
-            cells.append(gspread.Cell(row, i + 1, value))
+        if i is None:
+            raise RuntimeError(f"The Timetable tab has no {name} column.")
+        cells.append(gspread.Cell(row, i + 1, value))
     ws.update_cells(cells, value_input_option="RAW")
 
 
@@ -258,16 +265,30 @@ def inspection_requested():
     return bool(asked) and (not started or asked > started)
 
 
-CURRICULUM_HEADER = ["Tingkatan", "Subject", "SK code", "SK text", "SP code", "SP text", "CEFR level", "Source", "Extracted on"]
+CURR_COLS = ["CurrID", "Form", "Subject", "Type", "Code", "Text", "ParentSK", "SourceDoc", "Status", "Verified"]
+SUBJECT_CODES = {"ENGLISH": "ENG", "BAHASA MELAYU": "BM", "MATEMATIK": "MAT", "SAINS": "SCI"}
 
 
 def replace_curriculum_rows(rows, source_prefix, scopes):
-    """Replace Curriculum rows whose Source starts with `source_prefix` and whose (Tingkatan, Subject) is in
-    `scopes`; keep everything else (for example rows from an uploaded DSKP)."""
+    """Replace the Curriculum rows (the web app's schema) whose SourceDoc starts with `source_prefix` and whose
+    (Form, Subject) is in `scopes`; everything else is kept. `rows` are dicts without CurrID: IDs are assigned here."""
     ws = spreadsheet().worksheet("Curriculum")
-    existing = ws.get_all_values()[1:]
-    keep = [r for r in existing if not ((r[0], r[1]) in scopes and len(r) > 7 and r[7].startswith(source_prefix))]
-    out = keep + rows
-    ws.batch_clear(["A2:I"])
+    values = ws.get_all_values()
+    header = [h.strip() for h in values[0]] if values else CURR_COLS
+    if header[:len(CURR_COLS)] != CURR_COLS:
+        raise RuntimeError("The Curriculum tab does not have the expected columns: " + ", ".join(CURR_COLS))
+    existing = [dict(zip(header, r + [""] * (len(header) - len(r)))) for r in values[1:] if any(c.strip() for c in r)]
+    keep = [r for r in existing if not ((r["Form"], r["Subject"].strip().upper()) in scopes and r["SourceDoc"].startswith(source_prefix))]
+    counters = {}
+    for r in keep:
+        m = re.match(r"^(CURR-F\d-[A-Z]+-(?:SK|SP))-(\d+)$", r["CurrID"])
+        if m:
+            counters[m.group(1)] = max(counters.get(m.group(1), 0), int(m.group(2)))
+    out = list(keep)
+    for r in rows:
+        prefix = f"CURR-F{r['Form']}-{SUBJECT_CODES.get(r['Subject'].upper(), r['Subject'][:3].upper())}-{r['Type']}"
+        counters[prefix] = counters.get(prefix, 0) + 1
+        out.append(dict(r, CurrID=f"{prefix}-{counters[prefix]:03d}"))
+    ws.batch_clear(["A2:J"])
     if out:
-        ws.update(range_name="A2", values=out, value_input_option="RAW")
+        ws.update(range_name="A2", values=[[o.get(c, "") for c in CURR_COLS] for o in out], value_input_option="RAW")

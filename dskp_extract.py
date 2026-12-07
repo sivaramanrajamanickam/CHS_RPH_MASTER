@@ -73,15 +73,16 @@ def parse_standards(text):
 
 
 def curriculum_rows(sks, sps, form, subject, source, today):
-    sk_text = dict(sks)
+    """Rows in the web app's Curriculum schema. Text keeps the code in front, like the AppSheet dropdown."""
     rows = []
-    for code, text, cefr in sps:
-        sk_code = ".".join(code.split(".")[:2])
-        rows.append([form, subject, sk_code, sk_text.get(sk_code, ""), code, text, cefr, source, today])
     for code, text in sks:
-        if not any(r[2] == code for r in rows):
-            rows.append([form, subject, code, text, "", "", "", source, today])
-    return sorted(rows, key=lambda r: [int(x) for x in (r[4] or r[2]).split(".") if x.isdigit()])
+        rows.append({"Form": form, "Subject": subject, "Type": "SK", "Code": code, "Text": f"{code} {text}",
+                     "ParentSK": "", "SourceDoc": source, "Status": "Approved", "Verified": "N", "_cefr": ""})
+    for code, text, cefr in sps:
+        rows.append({"Form": form, "Subject": subject, "Type": "SP", "Code": code, "Text": f"{code} {text}",
+                     "ParentSK": ".".join(code.split(".")[:2]), "SourceDoc": source, "Status": "Approved",
+                     "Verified": "N", "_cefr": cefr})
+    return sorted(rows, key=lambda r: [int(x) for x in r["Code"].split(".")])
 
 
 def main():
@@ -97,7 +98,7 @@ def main():
     rows = curriculum_rows(sks, sps, args.form, args.subject, source, today)
     print(f"Found {len(sks)} content standards and {len(sps)} learning standards.")
     for r in rows[:40]:
-        print(f"  {r[2]:<6} {r[4]:<8} {r[5][:70]}")
+        print(f"  {r['Type']} {r['Text'][:90]}")
     if len(rows) > 40:
         print(f"  ... {len(rows) - 40} more")
     if not rows:
@@ -105,7 +106,9 @@ def main():
         return 1
     if args.write:
         import sheet_v2
-        sheet_v2.replace_curriculum_rows(rows, "Uploaded DSKP", {(args.form, args.subject)})
+        for r in rows:
+            r.pop("_cefr", None)
+        sheet_v2.replace_curriculum_rows(rows, "Uploaded DSKP", {(args.form, args.subject.upper())})
         print("Written to the Curriculum tab (rows from an earlier upload for this form and subject were replaced).")
     else:
         print("Preview only. Add --write to save it to the sheet.")
