@@ -308,14 +308,18 @@ async function pg_generate(){
   </div>
   <div class="card" id="g_struct"></div>
   <div class="card"><h2>3. Generate</h2>
-   <div class="row"><div><label>Teacher instructions for these lessons (optional)</label><textarea id="g_note" style="min-height:60px"></textarea></div></div>
+   <details id="g_extra" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Additional prompt for every lesson (saved until you change it)</summary>
+    <div class="row" style="margin-top:8px"><div><textarea id="g_extra_t" style="min-height:70px" placeholder="e.g. Always include one group activity and a short exit ticket."></textarea>
+    <div class="small mut" style="margin-top:4px">Kept permanently and added to every generation, until you edit or clear it. Only the administrator can save it.</div></div></div>
+    <button id="g_extra_b" onclick="gextraSave()">Save additional prompt</button> <span class="small" id="g_extra_s"></span></details>
+   <div class="row"><div><label>Teacher instructions for these lessons (optional, this batch only)</label><textarea id="g_note" style="min-height:60px"></textarea></div></div>
    <div class="row"><label class="chk"><input type="checkbox" id="g_over"> Regenerate topics that already have lessons (keeps LessonID, saves previous version)</label></div>
    <button onclick="gprev()">Preview</button> <button class="p" id="g_go" onclick="gstart()">Start generation</button> <span class="small mut" id="g_cnt"></span>
    <div id="g_prev" style="margin-top:12px"></div>
   </div>
   <div class="card" id="g_job" style="display:none"></div>
   <div class="card"><h2>Recent jobs</h2><table><tr><th>Job</th><th>Scope</th><th>Status</th><th>Done</th><th></th></tr>${jobs.map(j=>`<tr><td class="small">${esc(j.JobID)}</td><td>${esc(j.Scope)}</td><td>${tag(j.Status)}</td><td>${j.done}/${j.total}${j.failed?` <span class="err">(${j.failed} failed)</span>`:''}</td><td>${(j.Status==='Running'||j.Status==='Paused'||j.pending)&&j.Status!=='Cancelled'?`<button onclick="gwatch('${j.JobID}',${j.Status==='Paused'})">Open</button>`:''}</td></tr>`).join('')||'<tr><td class="mut">No jobs yet</td></tr>'}</table></div>`;
-  gstruct();gcat();
+  gstruct();gcat();gextraLoad();
 }
 async function gcat(){
   if(!$('g_year'))return;
@@ -360,9 +364,10 @@ function gselrange(){
 function gshift(){const d=parseInt($('g_shift').value,10)||0;G.rows.forEach(r=>{if(/^\d+$/.test(String(r.Week).trim()))G.wk[r.RPTID]=String(parseInt(r.Week,10)+d);});gsrc();gcount();toast('Teaching weeks set to RPT week '+(d>=0?'+':'')+d);}
 function gmanualHtml(){
   if(!G.std.length)return `<div class="err" style="margin-top:8px">There are no <b>approved</b> standards for this form and subject. Standards imported from a DSKP arrive as <b>Pending</b>: open <b>Curriculum</b>, set Status to Pending, tick them (the box in the header selects all) and click <b>Approve selected</b>. Or upload your RPT, or ask the administrator to import the DSKP in Document Importer.</div>`;
-  const topicSel=`<select id="m_topic"><option value="">Choose a topic...</option>${G.topics.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`;
+  const topicSel=`<select id="m_topic" onchange="gsubs()"><option value="">Choose a topic...</option>${G.topics.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`;
   const topicNote=G.topics.length?'':`<div class="err small" style="margin-top:4px">Your Topic list is empty. Add topics in column A of the <b>Topic</b> sheet in your spreadsheet (the optional Form and Subject columns limit a topic to one class), then press Reload.</div>`;
   return `<div class="row" style="margin-top:8px"><div><label>Topic (from your Topic sheet)</label>${topicSel}${topicNote}</div><div class="fit"><label>&nbsp;</label><button onclick="gtopics()">Reload topics</button></div><div class="fit"><label>Your teaching week</label><input id="m_week" style="width:100px"></div></div>
+   <div class="row"><div><label>Sub-topic (optional: pick from the list or write your own)</label><input id="m_sub" list="m_subs" maxlength="300" placeholder="e.g. Typhoons and floods in Southeast Asia" autocomplete="off"><datalist id="m_subs"></datalist><div class="small mut" style="margin-top:4px">The topic stays exactly as in AppSheet. The sub-topic only guides the AI. Add suggestions in a <b>SubTopic</b> column of the Topic sheet (next to the topic they belong to).</div></div></div>
    <div class="row"><div><label>SK (content standard)</label><select id="m_sk" onchange="gfillsp('m_sk','m_sp',0)"></select></div><div><label>SP (learning standard)</label><select id="m_sp" onchange="gpicksp('m_sk','m_sp',0)"></select></div></div>
    <div class="row"><div><label>Second SK (optional)</label><select id="m_sk2" onchange="gfillsp('m_sk2','m_sp2',1)"></select></div><div><label>Second SP (optional)</label><select id="m_sp2" onchange="gpicksp('m_sk2','m_sp2',1)"></select></div></div>
    <div class="small mut">Choosing an SP fills its SK automatically. Choosing an SK narrows the SP list; leave SK empty to see every SP.</div>`;
@@ -386,6 +391,23 @@ function gpicksp(skId,spId,optional){
   const parent=String(s.ParentSK||code.split('.').slice(0,2).join('.'));
   if($(skId).value!==parent&&G.std.some(x=>x.Type==='SK'&&x.Code===parent)){$(skId).value=parent;gfillsp(skId,spId,optional);$(spId).value=code;}
 }
+async function gsubs(){
+  const dl=$('m_subs');if(!dl)return;const t=$('m_topic')?$('m_topic').value:'';
+  if(!t){dl.innerHTML='';return;}
+  const l=await guard(()=>api('listSubtopics',$('g_form').value,$('g_subject').value,t));
+  if($('m_subs'))$('m_subs').innerHTML=(l||[]).map(s=>`<option value="${esc(s)}">`).join('');
+}
+async function gextraLoad(){
+  const c=await guard(()=>api('getConfig'));if(!c||!$('g_extra_t'))return;
+  $('g_extra_t').value=c.instructions||'';
+  if(!c.isAdmin){$('g_extra_t').disabled=true;$('g_extra_b').style.display='none';}
+  if(c.instructions)$('g_extra').open=false;
+}
+async function gextraSave(){
+  const b=$('g_extra_b');b.disabled=true;
+  try{await api('saveConfig',{instructions:$('g_extra_t').value.trim()});$('g_extra_s').innerHTML='<span class="ok">Saved. It applies to every new generation.</span>';}
+  catch(e){toast(e.message,true);}finally{b.disabled=false;}
+}
 async function gtopics(){const t=await guard(()=>api('listTopics',$('g_form').value,$('g_subject').value));if(t){G.topics=t;gsrc();toast(t.length+' topic(s) loaded');}}
 async function gupload(){
   const f=$('g_file').files[0];if(!f)return toast('Choose a file',true);
@@ -403,7 +425,7 @@ function gparams(){
   const v=id=>$(id)?$(id).value.trim():'';
   const p={year:v('g_year'),form:$('g_form').value,subject:$('g_subject').value,overwrite:$('g_over').checked,note:v('g_note'),parts:G.split?G.parts.slice():[]};
   if(G.mode==='rpt'){p.rptIds=G.rows.filter(r=>G.sel[r.RPTID]).map(r=>r.RPTID);p.weeks={};p.rptIds.forEach(id=>{p.weeks[id]=G.wk[id]||'';});}
-  else p.manual={topic:v('m_topic'),week:v('m_week'),sk:v('m_sk'),sp:v('m_sp'),sk2:v('m_sk2'),sp2:v('m_sp2')};
+  else p.manual={topic:v('m_topic'),week:v('m_week'),sk:v('m_sk'),sp:v('m_sp'),sk2:v('m_sk2'),sp2:v('m_sp2'),subtopic:v('m_sub')};
   return p;
 }
 function gvalid(p){

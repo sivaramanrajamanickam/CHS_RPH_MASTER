@@ -269,7 +269,7 @@ function saveConfig(cfg) {
   });
   if (cfg.apiKey && String(cfg.apiKey).trim()) PropertiesService.getScriptProperties().setProperty('AI_API_KEY', String(cfg.apiKey).trim());
   CFG_MEMO_ = null;
-  log_([{ Timestamp: now_(), User: u.email, Status: 'CONFIG', Message: 'AI settings saved (' + cfg.provider + ' / ' + cfg.model + ')' }]);
+  log_([{ Timestamp: now_(), User: u.email, Status: 'CONFIG', Message: 'AI settings saved (' + getConfig_().provider + ' / ' + getConfig_().model + ')' }]);
   return getConfig();
 }
 
@@ -780,7 +780,7 @@ function contextText_(ctx, cfg, example, lock, withDuration) {
   const bm = ctx.language === 'BM';
   let u = '';
   u += 'CONTEXT\nCountry: Malaysia\nForm: ' + ctx.form + '\nSubject: ' + ctx.subject + '\nAcademic year: ' + ctx.year + '\nWeek: ' + ctx.week +
-    '\nTopic (from approved school RPT): ' + ctx.topic + (withDuration ? '\nLesson duration: ' + ctx.duration + ' minutes' : '') +
+    '\nTopic (from approved school RPT): ' + ctx.topic + (ctx.subtopic ? '\nSub-topic chosen by the teacher (centre the lesson on this focus within the topic): ' + ctx.subtopic : '') + (withDuration ? '\nLesson duration: ' + ctx.duration + ' minutes' : '') +
     '\nInstructional language of the lesson text: ' + (bm ? 'Bahasa Melayu' : 'English') + '\n';
   if (ctx.className) u += 'Class: ' + ctx.className + '\n';
   if (ctx.part) {
@@ -939,13 +939,14 @@ function startJob(mode, p) {
   if (mode === 'manual') {
     const rid = createManualRpt_(p);
     mode = 'pick'; p.rptIds = [rid]; p.weeks = {}; p.weeks[rid] = str_((p.manual || {}).week);
+    p.subtopics = {}; if (str_((p.manual || {}).subtopic)) p.subtopics[rid] = str_(p.manual.subtopic).slice(0, 300);
   }
   const rows = selectRpt_(mode, p).filter(function (r) { return p.overwrite || !r._exists; });
   if (!rows.length) throw new Error('Nothing to generate for this selection.');
   const parts = cleanParts_(p.parts), periodMin = parseInt(getConfig_().periodMinutes, 10) || 40;
   autoBackup_();
   const jobId = 'JOB-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss');
-  appendObjects_('Jobs', [{ JobID: jobId, Mode: mode, Scope: [p.year, 'F' + (p.form || ''), p.subject, p.week ? 'W' + p.week : '', p.month ? 'M' + p.month : '', mode === 'pick' ? (p.rptIds || []).length + ' topic(s)' : '', parts.length ? 'split ' + parts.join('+') : ''].filter(Boolean).join(' '), Total: rows.length, Status: 'Running', CreatedBy: u.email, CreatedAt: now_(), Options: JSON.stringify({ overwrite: !!p.overwrite, note: p.note || '', parts: parts, periodMin: periodMin, weeks: p.weeks || {} }) }]);
+  appendObjects_('Jobs', [{ JobID: jobId, Mode: mode, Scope: [p.year, 'F' + (p.form || ''), p.subject, p.week ? 'W' + p.week : '', p.month ? 'M' + p.month : '', mode === 'pick' ? (p.rptIds || []).length + ' topic(s)' : '', parts.length ? 'split ' + parts.join('+') : ''].filter(Boolean).join(' '), Total: rows.length, Status: 'Running', CreatedBy: u.email, CreatedAt: now_(), Options: JSON.stringify({ overwrite: !!p.overwrite, note: p.note || '', parts: parts, periodMin: periodMin, weeks: p.weeks || {}, subtopics: p.subtopics || {} }) }]);
   appendObjects_('Gen_Queue', rows.map(function (r, i) { return { JobID: jobId, Seq: i + 1, RPTID: r.RPTID, Status: 'Pending', LessonID: '', Attempts: 0, Message: '', UpdatedAt: now_() }; }));
   ensureTrigger_();
   return jobId;
@@ -1020,6 +1021,7 @@ function processJob_(jobId, budgetMs) {
         const rpt = (rpt0 && opts.weeks && str_(opts.weeks[q.RPTID])) ? Object.assign({}, rpt0, { Week: str_(opts.weeks[q.RPTID]) }) : rpt0;
         if (!rpt) { updateObject_('Gen_Queue', q._row, { Status: 'Failed', Message: 'RPT row not found', UpdatedAt: now_() }); return; }
         const ctx = makeCtx_(rpt, map, sj, cfg, opts.note);
+        ctx.subtopic = (opts.subtopics && str_(opts.subtopics[q.RPTID])) || '';
         if (ctx.missing.length) { updateObject_('Gen_Queue', q._row, { Status: 'Failed', Message: ctx.missing.join('; '), UpdatedAt: now_() }); logs.push(logRow_(jobId, ctx.rptId, '', cfg, 'REJECTED', 0, 0, ctx.missing.join('; '))); return; }
         const ex = cfg.useStyleExample === 'Y' ? styleExample_(lessons, ctx.subject, ctx.form) : '';
         const pr = split ? buildSplitPrompt_(ctx, cfg, ex, split) : buildPrompt_(ctx, cfg, ex, '');
@@ -1470,6 +1472,25 @@ function listTopics(form, subject) {
 }
 
 /** Teacher typed a topic and chose SK/SP: store it as an RPT row so the normal pipeline can use it. */
+function listSubtopics(form, subject, topic) {
+  me_();
+  const sh = topicSheet_(), last = sh.getLastRow();
+  if (last < 2 || !str_(topic)) return [];
+  const lastCol = Math.max(3, sh.getLastColumn());
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return str_(h).toLowerCase().replace(/[^a-z]/g, ''); });
+  const ti = Math.max(0, head.indexOf('topic')), fi = head.indexOf('form'), si = head.indexOf('subject');
+  const bi = head.indexOf('subtopic');
+  if (bi < 0) return [];
+  const seen = {}, out = [];
+  sh.getRange(2, 1, last - 1, lastCol).getValues().forEach(function (r) {
+    if (norm_(str_(r[ti])) !== norm_(topic)) return;
+    if (fi >= 0 && str_(r[fi]) !== '' && String(r[fi]).trim() !== String(form)) return;
+    if (si >= 0 && str_(r[si]) !== '' && subj_(r[si]) !== subj_(subject)) return;
+    const s = str_(r[bi]); if (!s || seen[norm_(s)]) return;
+    seen[norm_(s)] = 1; out.push(s);
+  });
+  return out;
+}
 function createManualRpt_(p) {
   const m = p.manual || {};
   if (!str_(m.topic)) throw new Error('Choose a topic from your Topic list.');
