@@ -33,6 +33,7 @@ TESTIDS = {
     "SK": "SK-list-select",
     "SP": "SP-list-select",
 }
+UI_WORDS = {"done", "clear", "cancel", "select all", "search", "ok", "close", "save", "deselect all"}
 CODE_RE = re.compile(r"^\s*(\d+(?:\.\d+)+)\s*(.*)$", re.S)
 
 
@@ -46,10 +47,18 @@ def read_dropdown(page, testid):
     popup = bot.get_popup(page)
     root = popup if popup else page
     items = bot.collect_all_options(page, root)
-    options = [i["raw"] for i in items]
+    options = [i["raw"] for i in items if i["raw"].strip().lower() not in UI_WORDS]
     bot.close_popup(page)
     bot.pause(page, 300)
     return options
+
+
+def _visible(page, testid, timeout=4000):
+    try:
+        page.get_by_test_id(testid).first.wait_for(state="visible", timeout=timeout)
+        return True
+    except Exception:
+        return False
 
 
 def open_form(page, week):
@@ -98,6 +107,10 @@ def crawl(page, forms, subject, week):
         for sk in sk_list:
             try:
                 bot.select_list_option(page, TESTIDS["SK"], sk)
+                if not _visible(page, TESTIDS["SP"]):
+                    add("SP", form, subject, sk, [])      # this SK has no learning standards (e.g. the grammar placeholder)
+                    bot.log(f"No SP list for SK {sk[:50]!r}; recorded as empty.")
+                    continue
                 add("SP", form, subject, sk, read_dropdown(page, TESTIDS["SP"]))
             except Exception as error:
                 fails.append(f"Form {form}, SK {sk[:40]!r}: {error}")
@@ -173,7 +186,7 @@ def main():
         os.makedirs("artifacts", exist_ok=True)
         with open("artifacts/inspect_dump.json", "w", encoding="utf-8") as handle:
             json.dump({"options": rows, "problems": fails}, handle, ensure_ascii=False, indent=1)
-        for r in rows[:15]:
+        for r in rows:
             print("  ", r)
         print("Full result saved to artifacts/inspect_dump.json (download it from the run page).")
         return 0
