@@ -1,0 +1,69 @@
+name: Fill eRPH
+
+on:
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "Troubleshooting: save a screenshot at every key step"
+        type: boolean
+        default: false
+  # Optional automatic runs (remove the leading '#' to turn on):
+  # schedule:
+  #   - cron: "0 14 * * 0"    # every Sunday 22:00 Malaysia time (cron is in UTC)
+
+concurrency: appsheet-session   # the fill bot and the inspection never run at the same time
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Check for pending rows
+        id: check
+        env:
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install gspread
+          python check_pending.py
+      - name: Install dependencies
+        if: steps.check.outputs.pending != '0'
+        run: pip install -r requirements.txt
+      - name: Install Chrome
+        if: steps.check.outputs.pending != '0'
+        run: python -m playwright install --with-deps chrome
+      - name: Restore saved login
+        if: steps.check.outputs.pending != '0'
+        env:
+          AUTH_STATE_B64: ${{ secrets.AUTH_STATE_B64 }}
+        run: echo "$AUTH_STATE_B64" | base64 -d | gunzip > auth.json
+      - name: Run bot
+        if: steps.check.outputs.pending != '0'
+        env:
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DEBUG_SCREENSHOTS: ${{ inputs.debug && '1' || vars.DEBUG_SCREENSHOTS }}
+          SYNC_WAIT_SECONDS: ${{ vars.SYNC_WAIT_SECONDS }}
+          SLOW_FACTOR: ${{ vars.SLOW_FACTOR }}
+          WEEK_LIST_MIN_WAIT: ${{ vars.WEEK_LIST_MIN_WAIT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+        run: xvfb-run -a python erph_bot.py
+      - name: Upload screenshots (if any)
+        if: always() && steps.check.outputs.pending != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts/
+          if-no-files-found: ignore
+      - name: Remove login file
+        if: always()
+        run: rm -f auth.json

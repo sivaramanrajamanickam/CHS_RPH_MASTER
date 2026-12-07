@@ -1,0 +1,53 @@
+name: Re-inspect AppSheet
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if the sheet did not ask for it"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 */3 * * *"     # every 3 hours: costs about 15 seconds when nobody asked for a re-inspect
+
+concurrency: appsheet-session
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Did the sheet ask for a re-inspect?
+        id: ask
+        env:
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || '' }}
+        run: |
+          pip install gspread
+          python check_inspect_request.py
+      - name: Install dependencies
+        if: steps.ask.outputs.requested == '1'
+        run: pip install -r requirements.txt
+      - name: Install Chrome
+        if: steps.ask.outputs.requested == '1'
+        run: python -m playwright install --with-deps chrome
+      - name: Restore saved login
+        if: steps.ask.outputs.requested == '1'
+        env:
+          AUTH_STATE_B64: ${{ secrets.AUTH_STATE_B64 }}
+        run: echo "$AUTH_STATE_B64" | base64 -d | gunzip > auth.json
+      - name: Inspect (read only)
+        if: steps.ask.outputs.requested == '1'
+        env:
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: xvfb-run -a python inspect_appsheet.py
+      - name: Remove login file
+        if: always()
+        run: rm -f auth.json

@@ -1,0 +1,6 @@
+auth.json
+auth.b64
+profiles/
+artifacts/
+__pycache__/
+*.pyc
