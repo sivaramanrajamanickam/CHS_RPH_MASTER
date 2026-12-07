@@ -365,7 +365,10 @@ function buildMaterialPrompt_(l, type, opts) {
     '- Keep language age-appropriate for ' + c.formLevel + '. Make the title and headings engaging.',
     '- Begin every "heading" text and every slide title with one fitting emoji.',
     '- Give a model answer for every item in a "questions" block (for open items, give a sample answer or marking points).',
-    '- For "mcq" items put 4 options in "options"; for "tf" items leave options empty; for every other type leave "options" as an empty array.',
+    '- For "mcq" items put 4 options in "options"; for "tf" items leave options empty.',
+    '- For "match" items ask about ONE term and put 4 candidate meanings (the correct one among them, in mixed order) in "options", so pupils choose the right meaning; "answer" is the correct meaning. Never write a match item without its options.',
+    '- For "short" and "long" items leave "options" as an empty array.',
+    '- This is a printed handout: do not tell the teacher to play audio or show media that is not part of the material, and keep "teacherNotes" short and practical.',
     imgRule,
     '- Use only the block kinds allowed by the schema. Never mention that you are an AI.'
   ].filter(function (x) { return x !== ''; }).join('\n');
