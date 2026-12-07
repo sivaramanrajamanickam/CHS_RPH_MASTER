@@ -1443,29 +1443,30 @@ function autoFillRptStandards(f) {
 
 /* ============================== TOPIC LIST (sheet "Topic") ============================== */
 
-/** The teacher's own list of lesson topics. Created on first use: column A = Topic, optional Form / Subject to limit a topic to one class. */
+/** Sub-topic suggestions: sheet Topic with columns Topic (exactly as in AppSheet), Form, Subject, SubTopic. Not a topic source. */
 function topicSheet_() {
   const s = ss_(); let sh = s.getSheetByName('Topic');
   if (!sh) {
     sh = s.insertSheet('Topic');
-    sh.getRange(1, 1, 1, 3).setValues([['Topic', 'Form', 'Subject']]).setFontWeight('bold').setBackground('#e8eefc');
-    sh.getRange(1, 5).setValue('Type your topics in column A, one per row. Form and Subject are optional: leave them blank to offer the topic for every class.');
+    sh.getRange(1, 1, 1, 4).setValues([['Topic', 'Form', 'Subject', 'SubTopic']]).setFontWeight('bold').setBackground('#e8eefc');
+    sh.getRange(1, 6).setValue('Sub-topic suggestions: put the AppSheet topic in column A and a sub-topic in column D. Topics themselves come from the Inspect button.');
     sh.setFrozenRows(1); sh.setColumnWidth(1, 320);
   }
   return sh;
 }
+/** Topics come from the AppSheet dropdown "Tema/Bidang/Tajuk", as read by the Inspect button (sheet AppSheet_Options).
+ *  When the admin changes the topics in AppSheet, press Re-inspect and this list follows. The Topic sheet is no longer a topic source. */
 function listTopics(form, subject) {
   me_();
-  const sh = topicSheet_(), last = sh.getLastRow();
-  if (last < 2) return [];
-  const lastCol = Math.max(3, sh.getLastColumn());
-  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return str_(h).toLowerCase(); });
-  const ti = Math.max(0, head.indexOf('topic')), fi = head.indexOf('form'), si = head.indexOf('subject');
+  const sh = ss_().getSheetByName('AppSheet_Options');
+  if (!sh || sh.getLastRow() < 2) return [];
   const seen = {}, out = [];
-  sh.getRange(2, 1, last - 1, lastCol).getValues().forEach(function (r) {
-    const topic = str_(r[ti]); if (!topic || seen[norm_(topic)]) return;
-    if (fi >= 0 && str_(r[fi]) !== '' && String(r[fi]).trim() !== String(form)) return;
-    if (si >= 0 && str_(r[si]) !== '' && subj_(r[si]) !== subj_(subject)) return;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().forEach(function (r) {
+    if (norm_(r[0]) !== 'tema/bidang/tajuk') return;
+    const f = String(r[1]).trim(), s = str_(r[2]), topic = str_(r[4]);
+    if (!topic || /^\[.*\]$/.test(topic) || seen[norm_(topic)]) return;
+    if (f !== '*' && f !== '' && f !== String(form)) return;
+    if (s !== '*' && s !== '' && subj_(s) !== subj_(subject)) return;
     seen[norm_(topic)] = 1; out.push(topic);
   });
   return out;
@@ -1494,7 +1495,7 @@ function listSubtopics(form, subject, topic) {
 function createManualRpt_(p) {
   const m = p.manual || {};
   if (!str_(m.topic)) throw new Error('Choose a topic from your Topic list.');
-  if (!listTopics(p.form, p.subject).some(function (t) { return norm_(t) === norm_(m.topic); })) throw new Error('The topic must come from the Topic sheet. Add it there first, then reload the list.');
+  if (!listTopics(p.form, p.subject).some(function (t) { return norm_(t) === norm_(m.topic); })) throw new Error('The topic must be one of the AppSheet topics. Press Re-inspect on the AppSheet page to refresh the list.');
   const o = { Year: str_(p.year), Form: String(p.form), Subject: subj_(p.subject), Class: '', Week: str_(m.week), Month: '', LessonNo: '', Topic: str_(m.topic),
     SK: codeOf_(m.sk), SP: codeOf_(m.sp), SK2: codeOf_(m.sk2), SP2: codeOf_(m.sp2), DurationMin: '', Language: '', Status: 'Approved', SourceDoc: 'Generator (manual)', LessonID: '' };
   fillSk_(o);
