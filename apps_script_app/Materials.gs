@@ -595,7 +595,9 @@ function photoRelevant_(query, text) {
   const hay = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ';
   let hit = 0;
   toks.forEach(function (t) { if (hay.indexOf(t.replace(/(es|s)$/, '')) >= 0) hit++; });
-  return hit >= Math.max(1, Math.ceil(toks.length / 2));
+  // With 3+ key words the last one is the subject (e.g. "cave"), so it must match too.
+  if (toks.length >= 3 && hay.indexOf(toks[toks.length - 1].replace(/(es|s)$/, '')) < 0) return false;
+  return hit >= Math.max(1, Math.ceil(toks.length * 0.6));
 }
 
 function fetchPhotoBlob_(url, headers) {
