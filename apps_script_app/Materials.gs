@@ -266,7 +266,7 @@ function generateMaterial(lessonId, typeKey, opts) {
               style: opts.style === 'plain' ? 'plain' : 'colour', images: nImages, imageSource: imageSource };
 
   const folder = getTargetFolder_(lesson.subject);
-  const prompt = buildPrompt_(lesson, type, o);
+  const prompt = buildMaterialPrompt_(lesson, type, o);
   let file;
   if (type.format === 'slides') {
     const data = callGemini_(prompt, SLIDES_SCHEMA);
@@ -321,7 +321,7 @@ function testMaterial() {
 // Prompt
 // ======================================================================
 
-function buildPrompt_(l, type, opts) {
+function buildMaterialPrompt_(l, type, opts) {
   const c = cfg_();
   const lang = (l.language === 'BM') ? 'Bahasa Melayu' : 'English';
   const diff = { support: 'Easier than usual with extra scaffolding (sentence starters, hints, simpler vocabulary).',
