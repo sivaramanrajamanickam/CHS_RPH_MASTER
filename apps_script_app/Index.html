@@ -589,7 +589,7 @@ async function pg_materials(){
    <div class="card"><h2>3. Options</h2>
     <div class="row"><div><label>Difficulty</label><select id="mt_diff">${sel(o.difficulty,'mixed')}</select></div><div><label>Length</label><select id="mt_count">${sel(o.count,'medium')}</select></div></div>
     <div class="row"><div><label>Design</label><select id="mt_style">${sel(o.style,'colour')}</select></div><div><label>Pictures</label><select id="mt_imgs">${sel(o.images,'1')}</select></div></div>
-    <div class="row"><div><label>Picture source</label><select id="mt_src">${sel(o.imageSource,'auto')}</select></div></div>
+    <div class="row"><div><label>Picture source</label><select id="mt_src">${sel(o.imageSource,'photo')}</select></div></div>
     <div id="mt_cw" style="display:none"><label>Describe the material you need</label><textarea id="mt_custom" placeholder="e.g. A gap-fill dialogue about booking a homestay, with a word bank"></textarea></div>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="mt_key"> Include answer key on the last page</label>
     <div style="margin-top:14px"><button class="p" id="mt_go" onclick="mGen()">Generate material</button></div>

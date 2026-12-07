@@ -91,8 +91,8 @@ const MATERIAL_OPTIONS = {
     { key: '3', label: '3 pictures' }
   ],
   imageSource: [
+    { key: 'photo', label: 'Free photos (searched online, credit printed)' },
     { key: 'auto', label: 'AI picture, free photo if AI fails' },
-    { key: 'photo', label: 'Free photos only (Wikimedia Commons)' },
     { key: 'ai', label: 'AI pictures only' }
   ]
 };
@@ -261,7 +261,7 @@ function generateMaterial(lessonId, typeKey, opts) {
 
   const warnings = [];
   const nImages = Math.max(0, Math.min(3, parseInt(opts.images, 10) || 0));
-  const imageSource = (['auto', 'photo', 'ai'].indexOf(opts.imageSource) >= 0) ? opts.imageSource : 'auto';
+  const imageSource = (['auto', 'photo', 'ai'].indexOf(opts.imageSource) >= 0) ? opts.imageSource : 'photo';
   const o = { difficulty: opts.difficulty, count: opts.count, customRequest: opts.customRequest,
               style: opts.style === 'plain' ? 'plain' : 'colour', images: nImages, imageSource: imageSource };
 
@@ -300,7 +300,7 @@ function addHistory_(entry) {
 
 /** Run from the editor to test the photo search; read the result in View > Logs. */
 function testPhoto() {
-  const r = searchCommonsPhoto_('Gunung Mulu National Park cave');
+  const r = searchPhoto_('Gunung Mulu National Park cave');
   Logger.log(r ? ('OK: ' + r.credit) : ('FAILED: ' + PHOTO_ERR_));
 }
 
@@ -556,6 +556,10 @@ function searchCommonsPhoto_(query) {
       const ii = list[i].imageinfo && list[i].imageinfo[0];
       if (!ii || !ii.thumburl) continue;
       if (ii.mime !== 'image/jpeg' && ii.mime !== 'image/png') continue;
+      const cmd = ii.extmetadata || {};
+      if (!photoRelevant_(q, String(list[i].title || '').replace(/^File:/, '').replace(/[_.]/g, ' ') + ' ' +
+                              stripHtml_(cmd.ImageDescription && cmd.ImageDescription.value) + ' ' +
+                              stripHtml_(cmd.Categories && cmd.Categories.value))) continue;
       const img = UrlFetchApp.fetch(ii.thumburl, { headers: { 'User-Agent': WIKI_UA }, muteHttpExceptions: true });
       if (img.getResponseCode() !== 200) continue;
       const md = ii.extmetadata || {};
@@ -566,6 +570,107 @@ function searchCommonsPhoto_(query) {
     }
     PHOTO_ERR_ = 'no usable photo found for "' + q + '"';
   } catch (e) { PHOTO_ERR_ = String(e); }
+  return null;
+}
+
+
+// ----------------------------------------------------------------------
+// Multi-source free photo search (Pexels, Pixabay, Openverse, Wikimedia Commons)
+// ----------------------------------------------------------------------
+
+var PHOTO_STOP_ = ['the','and','for','with','from','that','this','into','about','their','there','what','your','lesson','students','pupils','activity','picture','image','photo','illustration','friendly','school','class','classroom'];
+
+function photoTokens_(q) {
+  const seen = {};
+  return String(q || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (t) {
+    if (t.length < 3 || PHOTO_STOP_.indexOf(t) >= 0 || seen[t]) return false;
+    seen[t] = 1; return true;
+  });
+}
+
+/** True when enough of the query's key words appear in the candidate's title/tags/description. */
+function photoRelevant_(query, text) {
+  const toks = photoTokens_(query);
+  if (!toks.length) return true;
+  const hay = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ';
+  let hit = 0;
+  toks.forEach(function (t) { if (hay.indexOf(t.replace(/(es|s)$/, '')) >= 0) hit++; });
+  return hit >= Math.max(1, Math.ceil(toks.length / 2));
+}
+
+function fetchPhotoBlob_(url, headers) {
+  try {
+    const r = UrlFetchApp.fetch(url, { headers: headers || {}, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    const b = r.getBlob();
+    const ct = String(b.getContentType() || '');
+    if (ct.indexOf('image/jpeg') !== 0 && ct.indexOf('image/png') !== 0) return null;
+    return b.setName('photo.jpg');
+  } catch (e) { return null; }
+}
+
+function searchPexelsPhoto_(q) {
+  const key = getProp_('PEXELS_API_KEY', '');
+  if (!key) return null;
+  const res = UrlFetchApp.fetch('https://api.pexels.com/v1/search?per_page=15&orientation=landscape&query=' + encodeURIComponent(q),
+    { headers: { Authorization: key }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) { PHOTO_ERR_ = 'Pexels HTTP ' + res.getResponseCode(); return null; }
+  const photos = JSON.parse(res.getContentText()).photos || [];
+  for (let i = 0; i < photos.length; i++) {
+    const p = photos[i];
+    if (!photoRelevant_(q, (p.alt || '') + ' ' + String(p.url || '').split('/photo/')[1])) continue;
+    const blob = fetchPhotoBlob_((p.src && (p.src.large || p.src.medium)) || '');
+    if (blob) return { blob: blob, credit: 'Photo: ' + (p.photographer || 'Pexels contributor') + ' / Pexels' };
+  }
+  return null;
+}
+
+function searchPixabayPhoto_(q) {
+  const key = getProp_('PIXABAY_API_KEY', '');
+  if (!key) return null;
+  const res = UrlFetchApp.fetch('https://pixabay.com/api/?key=' + encodeURIComponent(key) + '&image_type=photo&safesearch=true&per_page=15&q=' + encodeURIComponent(q),
+    { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) { PHOTO_ERR_ = 'Pixabay HTTP ' + res.getResponseCode(); return null; }
+  const hits = JSON.parse(res.getContentText()).hits || [];
+  for (let i = 0; i < hits.length; i++) {
+    const h = hits[i];
+    if (!photoRelevant_(q, h.tags || '')) continue;
+    const blob = fetchPhotoBlob_(h.webformatURL || h.largeImageURL || '');
+    if (blob) return { blob: blob, credit: 'Photo: ' + (h.user || 'Pixabay contributor') + ' / Pixabay' };
+  }
+  return null;
+}
+
+function searchOpenversePhoto_(q) {
+  const res = UrlFetchApp.fetch('https://api.openverse.org/v1/images/?page_size=15&license_type=commercial,modification&q=' + encodeURIComponent(q),
+    { headers: { 'User-Agent': WIKI_UA }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) { PHOTO_ERR_ = 'Openverse HTTP ' + res.getResponseCode(); return null; }
+  const items = JSON.parse(res.getContentText()).results || [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const tags = (it.tags || []).map(function (t) { return t.name; }).join(' ');
+    if (!photoRelevant_(q, (it.title || '') + ' ' + tags)) continue;
+    const blob = fetchPhotoBlob_(it.thumbnail || it.url || '', { 'User-Agent': WIKI_UA });
+    if (blob) return { blob: blob, credit: (it.attribution || ('Photo: ' + (it.creator || 'unknown') + ' (' + String(it.license || '').toUpperCase() + ')')).slice(0, 160) + ' via Openverse' };
+  }
+  return null;
+}
+
+/** Tries each free source in turn, returns the first relevant photo {blob, credit} or null. */
+function searchPhoto_(query) {
+  const q = cleanQuery_(query);
+  if (!q) return null;
+  const chain = [searchPexelsPhoto_, searchPixabayPhoto_, searchCommonsPhoto_, searchOpenversePhoto_];
+  const errs = [];
+  for (let i = 0; i < chain.length; i++) {
+    PHOTO_ERR_ = '';
+    try {
+      const r = chain[i](q);
+      if (r) return r;
+    } catch (e) { PHOTO_ERR_ = String(e).slice(0, 80); }
+    if (PHOTO_ERR_) errs.push(PHOTO_ERR_);
+  }
+  PHOTO_ERR_ = 'no suitable free photo found for "' + q + '", so that picture was skipped' + (errs.length ? ' (' + errs.join('; ').slice(0, 120) + ')' : '');
   return null;
 }
 
@@ -585,14 +690,14 @@ function getPictures_(jobs, source, warnings) {
   jobs.forEach(function (j, k) {
     if (ai[k]) { out[j.key] = { blob: ai[k], credit: '' }; return; }
     if (source === 'ai') { missing++; return; }
-    const ph = searchCommonsPhoto_(j.query || j.prompt);
+    const ph = searchPhoto_(j.query || j.prompt);
     if (ph) { out[j.key] = ph; photos++; } else { missing++; }
   });
 
   if (useAI && photos && aiErr) {
-    warnings.push('AI picture unavailable (' + aiErr.slice(0, 90) + '…), so a free Wikimedia Commons photo was used. A credit line is printed under it.');
+    warnings.push('AI picture unavailable (' + aiErr.slice(0, 90) + '…), so a free online photo was used. A credit line is printed under it.');
   } else if (photos && source === 'photo') {
-    warnings.push('Free Wikimedia Commons photo(s) used; the credit line printed under each is required by their licence. Check each photo suits the lesson.');
+    warnings.push('Free photo(s) used; the credit line printed under each comes from the source. Check each photo suits the lesson.');
   }
   if (missing) {
     warnings.push('Could not get ' + missing + ' picture(s)' + (PHOTO_ERR_ ? ': ' + PHOTO_ERR_ : '') +
