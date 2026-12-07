@@ -532,10 +532,16 @@ def click_my_erph(page):
     log("Opened MY eRPH")
 
 
+def teacher_name_pattern():
+    """Teacher name from the Settings tab, matched ignoring dots, spaces and slashes ('P.RAJAMANICKAM' = 'P RAJAMANICKAM')."""
+    name = sheet_v2.setting("Teacher name", "SIVARAMAN A/L P.RAJAMANICKAM")
+    tokens = [t for t in re.split(r"[\W_]+", name) if t]
+    return re.compile(r"[\W_]*".join(re.escape(t) for t in tokens), re.I)
+
+
 def click_teacher(page):
-    teacher_name = "SIVARAMAN A/L P RAJAMANICKAM"
     card = page.get_by_test_id("div-with-input-handling").filter(
-        has=page.get_by_text(teacher_name, exact=True), visible=True
+        has=page.get_by_text(teacher_name_pattern()), visible=True
     ).first
     card.wait_for(state="visible", timeout=15000)
     click_fast(card)
