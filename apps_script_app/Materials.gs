@@ -301,7 +301,7 @@ function addHistory_(entry) {
 /** Run from the editor to test the photo search; read the result in View > Logs. */
 function testPhoto() {
   const r = searchPhoto_('Gunung Mulu National Park cave');
-  Logger.log(r ? ('OK: ' + r.credit) : ('FAILED: ' + PHOTO_ERR_));
+  Logger.log(r ? ('OK: ' + r.credit + (r.title ? ' | ' + r.title : '')) : ('FAILED: ' + PHOTO_ERR_));
 }
 
 /** Run from the editor to test the image model on its own. */
@@ -558,15 +558,14 @@ function searchCommonsPhoto_(query) {
       if (ii.mime !== 'image/jpeg' && ii.mime !== 'image/png') continue;
       const cmd = ii.extmetadata || {};
       if (!photoRelevant_(q, String(list[i].title || '').replace(/^File:/, '').replace(/[_.]/g, ' ') + ' ' +
-                              stripHtml_(cmd.ImageDescription && cmd.ImageDescription.value) + ' ' +
-                              stripHtml_(cmd.Categories && cmd.Categories.value))) continue;
+                              stripHtml_(cmd.ImageDescription && cmd.ImageDescription.value))) continue;
       const img = UrlFetchApp.fetch(ii.thumburl, { headers: { 'User-Agent': WIKI_UA }, muteHttpExceptions: true });
       if (img.getResponseCode() !== 200) continue;
       const md = ii.extmetadata || {};
       const artist = stripHtml_(md.Artist && md.Artist.value).slice(0, 60);
       const lic = stripHtml_(md.LicenseShortName && md.LicenseShortName.value);
       const credit = 'Photo: ' + (artist || 'Wikimedia Commons contributor') + (lic ? ' (' + lic + ')' : '') + ', via Wikimedia Commons';
-      return { blob: img.getBlob().setName('photo.jpg'), credit: credit };
+      return { blob: img.getBlob().setName('photo.jpg'), credit: credit, title: String(list[i].title || '') };
     }
     PHOTO_ERR_ = 'no usable photo found for "' + q + '"';
   } catch (e) { PHOTO_ERR_ = String(e); }
