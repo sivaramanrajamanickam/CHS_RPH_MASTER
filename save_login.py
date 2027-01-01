@@ -21,7 +21,10 @@ def sign_in():
         ctx = p.chromium.launch_persistent_context(
             user_data_dir=str(PROFILE_DIR), channel="chrome", headless=False,
             no_viewport=True,  # fit the window to the real screen so bottom buttons (Save / Next) are not cut off
-            args=["--disable-blink-features=AutomationControlled", "--start-maximized"],
+            args=["--disable-blink-features=AutomationControlled", "--start-maximized",
+                  "--disable-features=PasswordManagerOnboarding,PasswordLeakDetection,WebAuthenticationConditionalUI",
+                  "--password-store=basic"],
+            ignore_default_args=["--enable-automation"],
         )
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto(APP_URL)
