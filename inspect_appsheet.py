@@ -9,7 +9,7 @@ On GitHub: the workflow 'Re-inspect AppSheet' (uses the saved login; if it expir
 
 Options:
     --forms 1,2,3,4,5   which Tingkatan to walk (default 1-5)
-    --subject ENGLISH   subject to walk (default: Settings 'AppSheet subject', else ENGLISH 2027)
+    --subject ENGLISH   subject to walk (default ENGLISH; Form 1 is mapped to ENGLISH 2027 automatically)
     --week M1           an academic week that already exists in the teacher profile (default: tries M1..M19)
     --dry-run           read and print, write nothing to the sheet
 """
@@ -88,7 +88,7 @@ def crawl(page, forms, subject, week):
     bot.log(f"Form opened from week {used!r}.")
     # The form layout (and the Tingkatan list) depends on the subject, so choose it before reading anything.
     try:
-        bot.select_subject(page, subject)
+        bot.select_subject(page, bot.subject_for_form(subject, forms[0] if forms else "1"))
     except Exception as error:
         fails.append(f"Subject {subject!r}: {error}")
     for field in ("Masa Mula", "Masa Tamat", "Nama Kelas", "Pilih Bahasa"):
@@ -103,8 +103,8 @@ def crawl(page, forms, subject, week):
 
     for form in forms:
         try:
+            bot.select_subject(page, bot.subject_for_form(subject, form))   # Form 1 = ENGLISH 2027, others = ENGLISH
             bot.select_list_option(page, TESTIDS["Tingkatan"], form)
-            bot.select_subject(page, subject)
             add("Tema/Bidang/Tajuk", form, subject, "", read_dropdown(page, TESTIDS["Tema/Bidang/Tajuk"]))
             sk_list = read_dropdown(page, TESTIDS["SK"])
             add("SK", form, subject, "", sk_list)
@@ -150,7 +150,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--login", action="store_true", help="open Chrome so you can sign in first (on your computer)")
     ap.add_argument("--forms", default="1,2,3,4,5")
-    ap.add_argument("--subject", default=sheet_v2.setting("AppSheet subject", "ENGLISH 2027"))
+    ap.add_argument("--subject", default="ENGLISH")
     ap.add_argument("--week", default="")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

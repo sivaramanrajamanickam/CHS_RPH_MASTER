@@ -900,9 +900,21 @@ def select_english_subject(page):
     )
 
 
+def subject_for_form(subject_value, form_value):
+    """Form 1 uses the new "ENGLISH 2027" subject; Forms 2-5 keep the old-style "ENGLISH". Other subjects as given.
+    Settings can override with "Form 1 subject" / "Other forms subject"."""
+    subject = clean(subject_value)
+    if not is_english_subject(subject) and normalize_for_match(subject) != "english 2027":
+        return subject
+    digits = re.search(r"\d", clean(form_value))
+    if digits and digits.group(0) == "1":
+        return sheet_v2.setting("Form 1 English subject", "ENGLISH 2027")
+    return sheet_v2.setting("Other forms English subject", "ENGLISH")
+
+
 def select_subject(page, subject_value):
     subject_value = clean(subject_value)
-    if is_english_subject(subject_value):
+    if normalize_for_match(subject_value) == "english":
         return select_english_subject(page)
     return select_list_option(page, "SUBJEK-list-select", subject_value, allow_search=True)
 
@@ -1584,8 +1596,12 @@ def fill_erph_form(page, timetable, lesson):
     close_popup(page)
     log(f"Filling SlotID={clean(timetable.get('SlotID'))}")
 
+    # The subject comes first: it decides the form layout and which Form / class / topic lists are offered.
+    # Form 1 uses "ENGLISH 2027" (its own layout); Forms 2-5 use the old-style "ENGLISH".
+    select_subject(page, subject_for_form(lesson.get("Subject", "English"), timetable.get("Form")))
+
     log(f"Tarikh to enter: {timetable.get('Date')} (academic week {clean(lesson.get('Week'))})")
-    fill_textbox(page, "Tarikh", timetable.get("Date"))
+    fill_textbox(page, re.compile(r"^(Tarikh|Date)\b", re.I), timetable.get("Date"))
     select_time_option(page, "Masa Mula-list-select", timetable.get("StartTime"))
     select_time_option(
         page,
@@ -1597,9 +1613,6 @@ def fill_erph_form(page, timetable, lesson):
     select_list_option(page, "TINGKATAN-list-select", timetable.get("Form"))
     for class_name in sheet_v2.split_classes(timetable.get("ClassName")):
         select_list_option(page, "Nama Kelas-list-select", class_name)
-
-    # English uses the special fast and PPKI-safe selector.
-    select_subject(page, lesson.get("Subject", "English"))
 
     context = (
         f"Subject: {clean(lesson.get('Subject'))}. Form: {clean(timetable.get('Form'))}. "
