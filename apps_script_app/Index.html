@@ -256,7 +256,7 @@ async function init(){
   const b=await guard(()=>api('bootstrap'));
   if(!b){$('main').innerHTML='<div class="card err">Could not start. Check access and deployment.</div>';return;}
   if(b.needsSetup){$('main').innerHTML='<div class="card"><h1>Setup needed</h1><p>Open the spreadsheet and run <b>e-RPH &gt; Set up / repair supporting sheets</b>, then reload this page.</p></div>';return;}
-  S.user=b.user;S.subjects=b.subjects;S.isAdmin=b.user.role==='admin';S.schema=b.schema;S.ai=b.ai;S.periodMin=b.periodMin||40;
+  S.user=b.user;S.subjects=b.subjects;S.isAdmin=b.user.role==='admin';S.schema=b.schema;S.ai=b.ai;S.periodMin=b.periodMin||30;
   $('who').textContent=(b.user.name||b.user.email)+' ('+b.user.role+')';
   $('avatar').textContent=String(b.user.name||b.user.email||'?').trim().charAt(0).toUpperCase();
   $('nav').innerHTML=PAGES.map(p=>`<a data-p="${p[0]}" onclick="go('${p[0]}')">${ICON[p[0]]||''}<span>${p[1]}</span></a>`).join('');
@@ -478,7 +478,7 @@ const PN={1:'Single',2:'Double',3:'Triple',4:'Quadruple'};
 function gsave(){try{localStorage.setItem('genStruct',JSON.stringify({split:G.split,parts:G.parts}));}catch(e){}}
 function gstruct(){
   const el=$('g_struct');if(!el)return;
-  const pm=S.periodMin||40,n=G.parts.length,tp=G.parts.reduce((a,b)=>a+b,0),cnt=k=>G.parts.filter(x=>x===k).length;
+  const pm=S.periodMin||30,n=G.parts.length,tp=G.parts.reduce((a,b)=>a+b,0),cnt=k=>G.parts.filter(x=>x===k).length;
   const popt=k=>[1,2,3,4].map(i=>`<option value="${i}" ${i===k?'selected':''}>${PN[i]} - ${i} period${i>1?'s':''} (${i*pm} min)</option>`).join('');
   let h=`<h2>2. Lesson structure</h2><div class="row"><label class="chk"><input type="radio" name="gs" ${G.split?'':'checked'} onchange="G.split=false;gsave();gstruct()">One lesson per topic <span class="mut">(length from RPT / timetable)</span></label><label class="chk"><input type="radio" name="gs" ${G.split?'checked':''} onchange="G.split=true;gsave();gstruct()">Split each topic into several lessons</label></div>`;
   if(G.split){
@@ -832,7 +832,7 @@ function plShort(s){const d=plUtc(s);return d?d.getUTCDate()+' '+PL_MON[d.getUTC
 function plLong(s){const d=plUtc(s);return d?PL_DAYS[d.getUTCDay()]+' · '+d.getUTCDate()+' '+PL_MON[d.getUTCMonth()]+' '+d.getUTCFullYear():'No date';}
 function plMin(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));if(!m)return NaN;let h=+m[1];if(h<7)h+=12;return h*60+ +m[2];}
 function plDur(r){const d=plMin(r.EndTime)-plMin(r.StartTime);return d>0?d:0;}
-function plPer(r){const d=plDur(r);if(!d)return '';const p=Math.round(d/(S.periodMin||40));return d+' min'+(p>=1?' · '+p+(p===1?' period':' periods'):'');}
+function plPer(r){const d=plDur(r);if(!d)return '';const p=Math.round(d/(S.periodMin||30));return d+' min'+(p>=1?' · '+p+(p===1?' period':' periods'):'');}
 function plBump(id,n){const m=/^([A-Za-z])(\d+)$/.exec(String(id||''));if(!m)return String(id||'');const w=Math.max(4,m[2].length),o=m[1].toUpperCase()+String(parseInt(m[2],10)+n).padStart(w,'0');return(o.length===1+w&&o.charAt(1)===m[2].charAt(0))?o:'';}
 const plLes=id=>PL.d.lessons.find(l=>l.id===id);
 const plKnown=id=>!!id&&(PL.d.known.indexOf(id)>=0);

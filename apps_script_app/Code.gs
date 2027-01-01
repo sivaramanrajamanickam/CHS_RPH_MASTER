@@ -35,7 +35,7 @@ const TEXT_COLS = { RPT: ['Week', 'Month', 'LessonNo', 'Class', 'SK', 'SP', 'SK2
 
 const DEFAULT_CONFIG = {
   provider: 'gemini', model: 'gemini-3.8-flash', endpoint: '', temperature: '0.6', maxTokens: '4096',
-  maxRetries: '2', dailyLimit: '600', batchSize: '4', defaultLanguage: 'BI', defaultDuration: '60', periodMinutes: '40',
+  maxRetries: '2', dailyLimit: '600', batchSize: '4', defaultLanguage: 'BI', defaultDuration: '60', periodMinutes: '30',
   useStyleExample: 'Y', instructions: '',
   headPre: 'Pre-lesson:', headDev: 'Lesson development:', headPost: 'Post-lesson:'
 };
@@ -605,7 +605,7 @@ function bootstrap() {
   try { migrateSchema_(); } catch (e) { /* non-fatal */ }
   let subjects = [], schema = checkSchema();
   try { subjects = readTable_('Subjects').rows.map(function (r) { return r.Subject; }); } catch (e) { return { needsSetup: true, user: u }; }
-  return { user: u, subjects: subjects, schema: schema, periodMin: parseInt(getConfig_().periodMinutes, 10) || 40, ai: { provider: getConfig_().provider, model: getConfig_().model, hasKey: !!PropertiesService.getScriptProperties().getProperty('AI_API_KEY') } };
+  return { user: u, subjects: subjects, schema: schema, periodMin: parseInt(getConfig_().periodMinutes, 10) || 30, ai: { provider: getConfig_().provider, model: getConfig_().model, hasKey: !!PropertiesService.getScriptProperties().getProperty('AI_API_KEY') } };
 }
 
 function listLessons(f) {
@@ -865,7 +865,7 @@ function cleanParts_(parts) {
 function splitPlan_(opts, cfg) {
   const raw = cleanParts_(opts.parts);
   if (!raw.length) return null;
-  const pm = parseInt(opts.periodMin, 10) || parseInt(cfg.periodMinutes, 10) || 40;
+  const pm = parseInt(opts.periodMin, 10) || parseInt(cfg.periodMinutes, 10) || 30;
   return { pm: pm, parts: raw.map(function (n) { return { periods: n, min: n * pm }; }) };
 }
 function structureText_(parts, pm) { return parts.map(function (n) { return (n * pm) + ' min'; }).join(' + '); }
@@ -964,7 +964,7 @@ function selectRpt_(mode, p) {
 }
 function previewJob(mode, p) {
   me_();
-  const parts = cleanParts_(p.parts), pm = parseInt(getConfig_().periodMinutes, 10) || 40;
+  const parts = cleanParts_(p.parts), pm = parseInt(getConfig_().periodMinutes, 10) || 30;
   const rows = selectRpt_(mode, p);
   const todo = rows.filter(function (r) { return p.overwrite || !r._exists; });
   const map = currMap_(), sj = subjectsCfg_(), cfg = getConfig_();
@@ -985,7 +985,7 @@ function startJob(mode, p) {
   }
   const rows = selectRpt_(mode, p).filter(function (r) { return p.overwrite || !r._exists; });
   if (!rows.length) throw new Error('Nothing to generate for this selection.');
-  const parts = cleanParts_(p.parts), periodMin = parseInt(getConfig_().periodMinutes, 10) || 40;
+  const parts = cleanParts_(p.parts), periodMin = parseInt(getConfig_().periodMinutes, 10) || 30;
   autoBackup_();
   const jobId = 'JOB-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss');
   appendObjects_('Jobs', [{ JobID: jobId, Mode: mode, Scope: [p.year, 'F' + (p.form || ''), p.subject, p.week ? 'W' + p.week : '', p.month ? 'M' + p.month : '', mode === 'pick' ? (p.rptIds || []).length + ' topic(s)' : '', parts.length ? 'split ' + parts.join('+') : ''].filter(Boolean).join(' '), Total: rows.length, Status: 'Running', CreatedBy: u.email, CreatedAt: now_(), Options: JSON.stringify({ overwrite: !!p.overwrite, note: p.note || '', parts: parts, periodMin: periodMin, weeks: p.weeks || {}, subtopics: p.subtopics || {} }) }]);
