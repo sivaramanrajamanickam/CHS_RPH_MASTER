@@ -62,15 +62,17 @@ def _visible(page, testid, timeout=4000):
 
 
 def open_form(page, week):
+    """Open the RPH form from one week. Looks for that week once (M1 unless --week is given); if the teacher
+    profile has no such week yet, adds it exactly like the real bot does (an empty week entry), so the form can
+    open. Nothing is saved from the RPH form itself: crawl() cancels it at the end."""
     bot.go_to_teacher_page(page)
-    weeks = [week] if week else [f"M{n}" for n in range(1, 20)]
-    for name in weeks:
-        if bot.open_existing_week(page, name):
-            return name
-    raise RuntimeError(
-        "No existing week was found in the teacher profile, so the form could not be opened without creating "
-        "a record. Create any week (for example M1) in AppSheet once, then run the inspection again."
-    )
+    name = week or "M1"
+    if bot.open_existing_week(page, name):
+        return name
+    bot.log(f"Week {name!r} does not exist yet; adding it so the form can be opened.")
+    bot.click_add(page)
+    bot.select_week_and_open_final_form(page, name)
+    return name
 
 
 def crawl(page, forms, subject, week):
