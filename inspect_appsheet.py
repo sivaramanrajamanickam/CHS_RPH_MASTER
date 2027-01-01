@@ -9,7 +9,7 @@ On GitHub: the workflow 'Re-inspect AppSheet' (uses the saved login; if it expir
 
 Options:
     --forms 1,2,3,4,5   which Tingkatan to walk (default 1-5)
-    --subject ENGLISH   subject to walk (default ENGLISH)
+    --subject ENGLISH   subject to walk (default: Settings 'AppSheet subject', else ENGLISH 2027)
     --week M1           an academic week that already exists in the teacher profile (default: tries M1..M19)
     --dry-run           read and print, write nothing to the sheet
 """
@@ -40,7 +40,7 @@ CODE_RE = re.compile(r"^\s*(\d+(?:\.\d+)+)\s*(.*)$", re.S)
 def read_dropdown(page, testid):
     """Open a dropdown, read every option (scrolls through long lists), close it. Selects nothing."""
     bot.close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(bot.tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     bot.click_fast(opener)
     bot.pause(page, 500)
@@ -55,7 +55,7 @@ def read_dropdown(page, testid):
 
 def _visible(page, testid, timeout=4000):
     try:
-        page.get_by_test_id(testid).first.wait_for(state="visible", timeout=timeout)
+        page.get_by_test_id(bot.tid(page, testid)).first.wait_for(state="visible", timeout=timeout)
         return True
     except Exception:
         return False
@@ -86,6 +86,11 @@ def crawl(page, forms, subject, week):
 
     used = open_form(page, week)
     bot.log(f"Form opened from week {used!r}.")
+    # The form layout (and the Tingkatan list) depends on the subject, so choose it before reading anything.
+    try:
+        bot.select_subject(page, subject)
+    except Exception as error:
+        fails.append(f"Subject {subject!r}: {error}")
     for field in ("Masa Mula", "Masa Tamat", "Nama Kelas", "Pilih Bahasa"):
         try:
             add(field, "*", "*", "", read_dropdown(page, TESTIDS[field]))
@@ -145,7 +150,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--login", action="store_true", help="open Chrome so you can sign in first (on your computer)")
     ap.add_argument("--forms", default="1,2,3,4,5")
-    ap.add_argument("--subject", default="ENGLISH")
+    ap.add_argument("--subject", default=sheet_v2.setting("AppSheet subject", "ENGLISH 2027"))
     ap.add_argument("--week", default="")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

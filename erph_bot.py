@@ -461,7 +461,7 @@ WEEK_FIELD_TESTIDS = ("MINGGU-list-select", "ID MINGGU-list-select")
 def week_form_open(page):
     """True while a form that has the MINGGU (week) selector is on screen."""
     for testid in WEEK_FIELD_TESTIDS:
-        field = page.get_by_test_id(testid).first
+        field = page.get_by_test_id(tid(page, testid)).first
         try:
             if field.count() and field.is_visible():
                 return True
@@ -727,7 +727,7 @@ def verify_field_shows(page, testid, chosen_raw):
     """Read the field back after choosing. Returns '' when it looks right (or cannot be read), else a warning.
     A warning never fails the row; it is written to the Message column so a person can check."""
     try:
-        shown = clean(page.get_by_test_id(testid).first.inner_text(timeout=1500))
+        shown = clean(page.get_by_test_id(tid(page, testid)).first.inner_text(timeout=1500))
     except Exception:
         return ""
     if not shown:
@@ -786,13 +786,38 @@ def choose_matching_option(root, expected_value, field_name, min_fuzzy=0.70):
     return False
 
 
+# The app shows a different form layout for some subjects (for example "ENGLISH 2027" uses FORM / CLASS / TIME /
+# TO / THEME / CONTENT STANDARD / LEARNING STANDARD instead of TINGKATAN / Nama Kelas / Masa Mula / Masa Tamat /
+# Tajuk / SK / SP). The code uses one name per field; tid() picks whichever id is really on the screen.
+TESTID_ALIASES = {
+    "TINGKATAN-list-select": ["FORM-list-select"],
+    "Nama Kelas-list-select": ["CLASS-list-select"],
+    "Masa Mula-list-select": ["TIME-list-select"],
+    "Masa Tamat-list-select": ["TO-list-select"],
+    "Tajuk-list-select": ["THEME / FIELDS/ TOPIC-list-select"],
+    "SK-list-select": ["CONTENT STANDARD-list-select"],
+    "SP-list-select": ["LEARNING STANDARD-list-select"],
+}
+
+
+def tid(page, testid):
+    """Return the id of this field that exists on the current form (the given one if none is found)."""
+    for candidate in [testid] + TESTID_ALIASES.get(testid, []):
+        try:
+            if page.get_by_test_id(candidate).count():
+                return candidate
+        except Exception:
+            pass
+    return testid
+
+
 def select_list_option(page, testid, value, must_confirm=False, allow_search=True):
     value = clean(value)
     if not value:
         return True
 
     close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     click_fast(opener)
     pause(page, 400)
@@ -832,7 +857,7 @@ def select_english_subject(page):
     """Fast, safe subject selection: search ENG and never choose English PPKI."""
     testid = "SUBJEK-list-select"
     close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     click_fast(opener)
     pause(page, 350)
@@ -929,7 +954,7 @@ def select_topic_with_sk_fallback(page, topic_value, sk_value):
     topic_value = clean(topic_value)
     testid = "Tajuk-list-select"
     close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     click_fast(opener)
     pause(page, 400)
@@ -1005,7 +1030,7 @@ def select_time_option(page, testid, time_value, start_time_value=None, pick="fi
     start_minutes = start[0] * 60 + start[1] if start else None
 
     close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     click_fast(opener)
     pause(page, 400)
@@ -1281,7 +1306,7 @@ def select_week_and_open_final_form(page, week_value):
 
     week_selector = None
     for testid in WEEK_FIELD_TESTIDS:
-        candidate = page.get_by_test_id(testid).first
+        candidate = page.get_by_test_id(tid(page, testid)).first
         try:
             if candidate.count() and candidate.is_visible():
                 week_selector = candidate
@@ -1457,7 +1482,7 @@ def pick_any_option(page, testid, wanted, field_name, notes, context=""):
       5) last resort: the best-looking option, else a random one -> flagged [GUESSED] (ALLOW_GUESS=0 -> NEEDS_REVIEW)"""
     wanted = clean(wanted)
     close_popup(page)
-    opener = page.get_by_test_id(testid).first
+    opener = page.get_by_test_id(tid(page, testid)).first
     opener.wait_for(state="visible", timeout=10000)
     click_fast(opener)
     pause(page, 400)
