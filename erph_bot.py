@@ -794,7 +794,7 @@ TESTID_ALIASES = {
     "Nama Kelas-list-select": ["CLASS-list-select"],
     "Masa Mula-list-select": ["TIME-list-select"],
     "Masa Tamat-list-select": ["TO-list-select"],
-    "Tajuk-list-select": ["Tema/Bidang/Tajuk-list-select", "THEME / FIELDS/ TOPIC-list-select"],
+    "Tajuk-list-select": ["Tema/Bidang/Tajuk-list-select", "THEME-list-select", "THEME / FIELDS/ TOPIC-list-select"],
     "SK-list-select": ["CONTENT STANDARD-list-select"],
     "SP-list-select": ["LEARNING STANDARD-list-select"],
 }
