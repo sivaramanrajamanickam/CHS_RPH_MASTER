@@ -830,7 +830,7 @@ def is_ppki_english_option(value):
 
 def select_english_subject(page):
     """Fast, safe subject selection: search ENG and never choose English PPKI."""
-    testid = "Subjek-list-select"
+    testid = "SUBJEK-list-select"
     close_popup(page)
     opener = page.get_by_test_id(testid).first
     opener.wait_for(state="visible", timeout=10000)
@@ -879,7 +879,7 @@ def select_subject(page, subject_value):
     subject_value = clean(subject_value)
     if is_english_subject(subject_value):
         return select_english_subject(page)
-    return select_list_option(page, "Subjek-list-select", subject_value, allow_search=True)
+    return select_list_option(page, "SUBJEK-list-select", subject_value, allow_search=True)
 
 
 def skill_group_from_sk(value):
@@ -927,7 +927,7 @@ def choose_topic_based_on_sk(root, sk_value):
 
 def select_topic_with_sk_fallback(page, topic_value, sk_value):
     topic_value = clean(topic_value)
-    testid = "Tema/Bidang/Tajuk-list-select"
+    testid = "Tajuk-list-select"
     close_popup(page)
     opener = page.get_by_test_id(testid).first
     opener.wait_for(state="visible", timeout=10000)
@@ -1551,7 +1551,7 @@ def select_topic_with_fallback(page, topic_value, sk_value, notes, context=""):
         return select_topic_with_sk_fallback(page, topic_value, sk_value)
     except Exception:
         log(f"Topic: no match for {clean(topic_value)!r}; picking the closest option instead.")
-        return pick_any_option(page, "Tema/Bidang/Tajuk-list-select", topic_value, "Topic", notes, context)
+        return pick_any_option(page, "Tajuk-list-select", topic_value, "Topic", notes, context)
 
 
 def fill_erph_form(page, timetable, lesson):
@@ -1569,7 +1569,7 @@ def fill_erph_form(page, timetable, lesson):
         start_time_value=timetable.get("StartTime"),
         pick="last",
     )
-    select_list_option(page, "Tingkatan-list-select", timetable.get("Form"))
+    select_list_option(page, "TINGKATAN-list-select", timetable.get("Form"))
     for class_name in sheet_v2.split_classes(timetable.get("ClassName")):
         select_list_option(page, "Nama Kelas-list-select", class_name)
 

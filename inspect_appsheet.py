@@ -28,8 +28,8 @@ TESTIDS = {
     "Masa Tamat": "Masa Tamat-list-select",
     "Nama Kelas": "Nama Kelas-list-select",
     "Pilih Bahasa": "Pilih Bahasa-list-select",
-    "Tingkatan": "Tingkatan-list-select",
-    "Tema/Bidang/Tajuk": "Tema/Bidang/Tajuk-list-select",
+    "Tingkatan": "TINGKATAN-list-select",
+    "Tema/Bidang/Tajuk": "Tajuk-list-select",
     "SK": "SK-list-select",
     "SP": "SP-list-select",
 }
