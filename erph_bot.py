@@ -526,7 +526,17 @@ def click_my_erph(page):
     card = page.get_by_test_id("div-with-input-handling").filter(
         has=page.get_by_text("MY eRPH", exact=True), visible=True
     ).first
-    card.wait_for(state="visible", timeout=15000)
+    try:
+        card.wait_for(state="visible", timeout=15000)
+    except Exception:
+        try:
+            os.makedirs("artifacts", exist_ok=True)
+            page.screenshot(path="artifacts/my_erph_missing.png")
+            with open("artifacts/my_erph_missing.txt", "w", encoding="utf-8") as handle:
+                handle.write(page.url.split("#")[0] + "\n\n" + page.inner_text("body")[:3000])
+        except Exception:
+            pass
+        raise
     click_fast(card)
     pause(page, 1200)
     log("Opened MY eRPH")
@@ -582,7 +592,13 @@ def app_login(page):
     button = page.get_by_test_id("footer-button-save").first
     button.wait_for(state="visible", timeout=10000)
     click_fast(button)
-    pause(page, 2500)
+    pause(page, 3000)
+    # Back to the app's home screen so MY eRPH is on screen whatever view Save returned to.
+    page.goto(APP_URL, wait_until="domcontentloaded", timeout=NAV_TIMEOUT)
+    try:
+        page.wait_for_load_state("networkidle", timeout=10000)
+    except Exception:
+        pass
     log("App sign-in (LOGIN PENGGUNA) done")
 
 
