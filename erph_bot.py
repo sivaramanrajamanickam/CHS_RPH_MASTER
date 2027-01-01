@@ -1245,6 +1245,7 @@ def open_week_and_start_form(page, week_button, week_value):
         clicked_name = clean(week_button.inner_text(timeout=1000))[:80]
     except Exception:
         clicked_name = "?"
+    close_sync_panel(page)      # the greyed 'Sync status' sheet blocks clicks on the page behind it
     click_fast(week_button)
     pause(page, 900)
     log(f"Clicked week button {clicked_name!r}. Screen now starts: {page_header(page)}")
@@ -1252,7 +1253,14 @@ def open_week_and_start_form(page, week_button, week_value):
 
     create_button = page.get_by_role("button", name=re.compile(r"Catat eRPH Anda|Create RPH", re.I)).first
     try:
-        create_button.wait_for(state="visible", timeout=10000)
+        try:
+            create_button.wait_for(state="visible", timeout=6000)
+        except PlaywrightTimeoutError:
+            # First click did not open the week (panel or a slow sync in the way): close it and click once more.
+            close_sync_panel(page)
+            click_fast(week_button)
+            pause(page, 1200)
+            create_button.wait_for(state="visible", timeout=10000)
     except PlaywrightTimeoutError:
         save_screenshot(page, f"create_button_missing_{week_value}")
         raise RuntimeError(
