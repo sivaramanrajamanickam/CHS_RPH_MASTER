@@ -12,7 +12,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-APP_URL = "https://www.appsheet.com/start/4b240be1-4ccd-4180-bc86-cdb4d57d6871"
+APP_URL = "https://www.appsheet.com/start/14c7516d-d904-4bac-bef1-4150528b5ff2?platform=mobile#appName=eRPHSM-APP2027-Auto-792122423&vss=H4sIAAAAAAAAA63PywrCMBAF0F8ps84XZCcitMYXtrgxLmIzhWCblCZVS8i_m_rAjSt1OXeYwx0PZ4WX3InyBHTv3xPDASh4DsXQIgfKYWq060zNgXBYieYR4naTJkm-nLOETYp0vcgYhwDhQF6UQwvUfy3Rv3UioCRqpyqF3ciOSOSeRFyPQAw-nEMg0PROHGu8fxTPQ4hZZcreotzFgr8Vs5meXVuh5dLIqFeithhurl09gpwBAAA=&view=eRPH%20%20SMJK%20KATHOLIK"
 PROFILE_DIR = Path("profiles/erph_session").resolve()
 
 
