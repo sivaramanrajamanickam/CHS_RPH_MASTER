@@ -546,7 +546,18 @@ def click_teacher(page):
     card = page.get_by_test_id("div-with-input-handling").filter(
         has=page.get_by_text(teacher_name_pattern()), visible=True
     ).first
-    card.wait_for(state="visible", timeout=15000)
+    try:
+        card.wait_for(state="visible", timeout=15000)
+    except Exception:
+        # Leave evidence of what the page really showed, so a failed run can be diagnosed from the run page.
+        try:
+            os.makedirs("artifacts", exist_ok=True)
+            page.screenshot(path="artifacts/teacher_card_missing.png")
+            with open("artifacts/teacher_card_missing.txt", "w", encoding="utf-8") as handle:
+                handle.write(page.url + "\n\n" + page.inner_text("body")[:4000])
+        except Exception:
+            pass
+        raise
     click_fast(card)
     pause(page, 1500)
     log("Opened teacher profile")
