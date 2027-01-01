@@ -20,8 +20,8 @@ def sign_in():
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
             user_data_dir=str(PROFILE_DIR), channel="chrome", headless=False,
-            viewport={"width": 1440, "height": 900},
-            args=["--disable-blink-features=AutomationControlled"],
+            no_viewport=True,  # fit the window to the real screen so bottom buttons (Save / Next) are not cut off
+            args=["--disable-blink-features=AutomationControlled", "--start-maximized"],
         )
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto(APP_URL)
