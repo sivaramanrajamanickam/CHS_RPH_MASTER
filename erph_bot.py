@@ -563,6 +563,29 @@ def click_teacher(page):
     log("Opened teacher profile")
 
 
+def app_login(page):
+    """The new app has its own sign-in (tile LOGIN PENGGUNA: type the app password, press Save). Without it the
+    teacher profile list is empty ('DAFTAR GURU BARU - No items'). The password comes only from the secret
+    APPSHEET_USER_PASSWORD (env var); it is never written to the sheet, a log or a screenshot."""
+    password = os.getenv("APPSHEET_USER_PASSWORD", "")
+    if not password:
+        return
+    tile = page.get_by_test_id("div-with-input-handling").filter(
+        has=page.get_by_text("LOGIN PENGGUNA", exact=True), visible=True
+    ).first
+    tile.wait_for(state="visible", timeout=15000)
+    click_fast(tile)
+    pause(page, 1200)
+    box = page.locator("input:visible, textarea:visible").first
+    box.wait_for(state="visible", timeout=10000)
+    box.fill(password, timeout=6000)
+    button = page.get_by_test_id("footer-button-save").first
+    button.wait_for(state="visible", timeout=10000)
+    click_fast(button)
+    pause(page, 2500)
+    log("App sign-in (LOGIN PENGGUNA) done")
+
+
 def go_to_teacher_page(page):
     """Reload the app and open MY eRPH -> teacher profile (the screen that lists the weeks and has 'Add')."""
     page.goto(APP_URL, wait_until="domcontentloaded", timeout=NAV_TIMEOUT)
@@ -573,6 +596,7 @@ def go_to_teacher_page(page):
     if "accounts.google.com" in page.url.lower():
         save_screenshot(page, "login_required")
         raise LoginRequired(LOGIN_REQUIRED_MESSAGE)
+    app_login(page)
     click_my_erph(page)
     click_teacher(page)
 

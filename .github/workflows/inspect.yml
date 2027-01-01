@@ -51,6 +51,7 @@ jobs:
         env:
           GSHEET_ID: ${{ secrets.GSHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          APPSHEET_USER_PASSWORD: ${{ secrets.APPSHEET_USER_PASSWORD }}
         run: xvfb-run -a python inspect_appsheet.py ${{ inputs.dry_run && '--dry-run' || '' }}
       - name: Upload result and screenshots
         if: always() && steps.ask.outputs.requested == '1'
