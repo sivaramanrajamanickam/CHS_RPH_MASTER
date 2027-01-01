@@ -534,7 +534,10 @@ def click_my_erph(page):
 
 def teacher_name_pattern():
     """Teacher name from the Settings tab, matched ignoring dots, spaces and slashes ('P.RAJAMANICKAM' = 'P RAJAMANICKAM')."""
-    name = sheet_v2.setting("Teacher name", "SIVARAMAN A/L P.RAJAMANICKAM")
+    name = sheet_v2.setting("Teacher name", "SIVARAMAN P RAJAMANICKAM")
+    # Some AppSheet apps show "SIVARAMAN A/L P RAJAMANICKAM", others "SIVARAMAN P RAJAMANICKAM": the
+    # relationship words (A/L, A/P, BIN, BINTI) are not part of the match, so both spellings work.
+    name = re.sub(r"\bA\s*/\s*[LP]\b|\bBIN\b|\bBINTI\b", " ", name, flags=re.I)
     tokens = [t for t in re.split(r"[\W_]+", name) if t]
     return re.compile(r"[\W_]*".join(re.escape(t) for t in tokens), re.I)
 
