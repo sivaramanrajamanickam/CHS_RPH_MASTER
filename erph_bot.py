@@ -790,11 +790,11 @@ def choose_matching_option(root, expected_value, field_name, min_fuzzy=0.70):
 # TO / THEME / CONTENT STANDARD / LEARNING STANDARD instead of TINGKATAN / Nama Kelas / Masa Mula / Masa Tamat /
 # Tajuk / SK / SP). The code uses one name per field; tid() picks whichever id is really on the screen.
 TESTID_ALIASES = {
-    "TINGKATAN-list-select": ["FORM-list-select"],
+    "TINGKATAN-list-select": ["Tingkatan-list-select", "FORM-list-select"],
     "Nama Kelas-list-select": ["CLASS-list-select"],
     "Masa Mula-list-select": ["TIME-list-select"],
     "Masa Tamat-list-select": ["TO-list-select"],
-    "Tajuk-list-select": ["THEME / FIELDS/ TOPIC-list-select"],
+    "Tajuk-list-select": ["Tema/Bidang/Tajuk-list-select", "THEME / FIELDS/ TOPIC-list-select"],
     "SK-list-select": ["CONTENT STANDARD-list-select"],
     "SP-list-select": ["LEARNING STANDARD-list-select"],
 }
