@@ -75,6 +75,17 @@ def open_form(page, week):
     return name
 
 
+def dump_ids(page, tag):
+    """Write the data-testid values on screen (no field values) so a new form layout can be mapped."""
+    try:
+        ids = page.evaluate("Array.from(document.querySelectorAll('[data-testid]')).filter(e=>e.offsetParent).map(e=>e.getAttribute('data-testid'))")
+        os.makedirs("artifacts", exist_ok=True)
+        with open(f"artifacts/ids_{tag}.txt", "w", encoding="utf-8") as handle:
+            handle.write("\n".join(sorted(set(ids))))
+    except Exception:
+        pass
+
+
 def crawl(page, forms, subject, week):
     rows, scopes = [], set()
     fails = []
@@ -110,6 +121,7 @@ def crawl(page, forms, subject, week):
             add("SK", form, subject, "", sk_list)
         except Exception as error:
             fails.append(f"Form {form}: {error}")
+            dump_ids(page, f"form{form}")
             continue
         for sk in sk_list:
             try:
