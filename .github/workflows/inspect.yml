@@ -7,6 +7,14 @@ on:
         description: "Run even if the sheet did not ask for it"
         type: boolean
         default: true
+      subject:
+        description: "Subject to read (ENGLISH also covers ENGLISH 2027 for Form 1). Example: PENDIDIKAN JASMANI"
+        type: string
+        default: "ENGLISH"
+      forms:
+        description: "Forms to read, comma separated"
+        type: string
+        default: "1,2,3,4,5"
       dry_run:
         description: "Dry run: read AppSheet and save the result as a downloadable file, but do not touch the sheet"
         type: boolean
@@ -52,7 +60,7 @@ jobs:
           GSHEET_ID: ${{ secrets.GSHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           APPSHEET_USER_PASSWORD: ${{ secrets.APPSHEET_USER_PASSWORD }}
-        run: xvfb-run -a python inspect_appsheet.py ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: xvfb-run -a python inspect_appsheet.py --subject "${{ inputs.subject || 'ENGLISH' }}" --forms "${{ inputs.forms || '1,2,3,4,5' }}" ${{ inputs.dry_run && '--dry-run' || '' }}
       - name: Upload result and screenshots
         if: always() && steps.ask.outputs.requested == '1'
         uses: actions/upload-artifact@v4
