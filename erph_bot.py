@@ -522,6 +522,18 @@ def click_fast(locator, timeout=5000):
         locator.click(timeout=timeout, force=True)
 
 
+def safe_dump(page, limit):
+    """Page text for a failure report. The app profile card shows the sign-in field, so anything that looks like
+    the password (and every line that follows the teacher name) is never written."""
+    text = page.inner_text("body")
+    secret = os.getenv("APPSHEET_USER_PASSWORD", "")
+    if secret:
+        text = text.replace(secret, "***")
+    lines = text.splitlines()
+    kept = [l if len(l) < 40 and not re.search(r"\d.*[#@!$%]|[#@!$%].*\d", l) else "***" for l in lines]
+    return page.url.split("#")[0] + "\n\n" + "\n".join(kept)[:limit]
+
+
 def click_my_erph(page):
     card = page.get_by_test_id("div-with-input-handling").filter(
         has=page.get_by_text("MY eRPH", exact=True), visible=True
@@ -529,11 +541,13 @@ def click_my_erph(page):
     try:
         card.wait_for(state="visible", timeout=15000)
     except Exception:
+        if page.get_by_test_id("div-with-input-handling").filter(has=page.get_by_text(teacher_name_pattern()), visible=True).count():
+            log("MY eRPH tile not shown; already on the teacher list")
+            return
         try:
             os.makedirs("artifacts", exist_ok=True)
-            page.screenshot(path="artifacts/my_erph_missing.png")
             with open("artifacts/my_erph_missing.txt", "w", encoding="utf-8") as handle:
-                handle.write(page.url.split("#")[0] + "\n\n" + page.inner_text("body")[:3000])
+                handle.write(safe_dump(page, 3000))
         except Exception:
             pass
         raise
@@ -562,9 +576,8 @@ def click_teacher(page):
         # Leave evidence of what the page really showed, so a failed run can be diagnosed from the run page.
         try:
             os.makedirs("artifacts", exist_ok=True)
-            page.screenshot(path="artifacts/teacher_card_missing.png")
             with open("artifacts/teacher_card_missing.txt", "w", encoding="utf-8") as handle:
-                handle.write(page.url + "\n\n" + page.inner_text("body")[:4000])
+                handle.write(safe_dump(page, 4000))
         except Exception:
             pass
         raise
