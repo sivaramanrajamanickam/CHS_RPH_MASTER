@@ -1596,7 +1596,45 @@ def select_with_fallback(page, testid, value, field_name, notes, optional=False,
     return pick_any_option(page, testid, value, field_name, notes, context)
 
 
+def type_topic(page, topic_value):
+    """Some forms (ENGLISH / ENGLISH 2027) let the teacher type the topic: type it in the THEME box and press
+    the "Use '<text>'" row. An existing option that matches exactly is still chosen as before."""
+    topic_value = clean(topic_value)
+    if not topic_value:
+        return False
+    close_popup(page)
+    opener = page.get_by_test_id(tid(page, "Tajuk-list-select")).first
+    opener.wait_for(state="visible", timeout=10000)
+    click_fast(opener)
+    pause(page, 400)
+    popup = get_popup(page)
+    root = popup if popup else page
+    if not search_popup(page, root, topic_value):
+        close_popup(page)
+        return False
+    popup = get_popup(page)
+    root = popup if popup else page
+    if choose_matching_option(root, topic_value, "Topic", min_fuzzy=0.95):
+        close_popup(page)
+        return True
+    use_row = root.get_by_text(re.compile(r"^\s*Use\s+['\u2018\u201c\"]", re.I)).first
+    try:
+        use_row.wait_for(state="visible", timeout=3000)
+    except Exception:
+        close_popup(page)
+        return False
+    click_fast(use_row, timeout=4000)
+    log(f"Topic typed in: {topic_value!r}")
+    close_popup(page)
+    return True
+
+
 def select_topic_with_fallback(page, topic_value, sk_value, notes, context=""):
+    try:
+        if type_topic(page, topic_value):
+            return True
+    except Exception as error:
+        log(f"Topic typing did not work ({clean(str(error))[:100]}); trying the list instead.")
     try:
         return select_topic_with_sk_fallback(page, topic_value, sk_value)
     except Exception:
@@ -1638,8 +1676,11 @@ def fill_erph_form(page, timetable, lesson):
     # SK2 and SP2 may stay empty; if they have a value that does not match, the closest is used.
     select_with_fallback(page, "SK-list-select", lesson.get("SK"), "SK", notes, context=context)
     select_with_fallback(page, "SP-list-select", lesson.get("SP"), "SP", notes, context=context)
-    select_with_fallback(page, "SK2-list-select", lesson.get("SK2"), "SK2", notes, optional=True, context=context)
-    select_with_fallback(page, "SP2-list-select", lesson.get("SP2"), "SP2", notes, optional=True, context=context)
+    for second, label in (("SK2-list-select", "SK2"), ("SP2-list-select", "SP2")):
+        # The newer form layouts have no second standard; only fill it where the field exists.
+        if not page.get_by_test_id(tid(page, second)).count():
+            continue
+        select_with_fallback(page, second, lesson.get(label), label, notes, optional=True, context=context)
 
     fill_textbox(page, "Objektif", lesson.get("Objective"), multiline=True)
     fill_textbox(page, "Kriteria Kejayaan", lesson.get("SuccessCriteria"), multiline=True)
