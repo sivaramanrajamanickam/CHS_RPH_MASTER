@@ -236,6 +236,9 @@ def read_sync_status(page):
         return {"unsynced": int(unsynced.group(1)), "last": last}
     if re.search(r"Sync complete", text, re.I):
         return {"unsynced": 0, "last": last}
+    if "Sync status" in text and re.search(r"\bOnline\b", text) and last != "?" and not re.search(r"Syncing", text, re.I):
+        # The newer app shows only 'Sync status | Online | Last sync: ...' when nothing is waiting.
+        return {"unsynced": 0, "last": last}
     if re.search(r"Syncing", text, re.I):
         # AppSheet is busy right now and shows no count. This is NOT 'panel closed': do not press Sync again.
         return {"unsynced": None, "busy": True, "last": last}
