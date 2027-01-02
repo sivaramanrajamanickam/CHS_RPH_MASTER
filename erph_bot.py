@@ -660,12 +660,36 @@ def click_add(page):
     log("Opened Create RPH form")
 
 
+TEXTBOX_ALIASES = {
+    "Objektif": ["Objektif", "Objective"],
+    "Kriteria Kejayaan": ["Kriteria Kejayaan", "Success Criteria"],
+    "Aktiviti PdPC": ["Aktiviti", "Activit"],
+    "Refleksi": ["Refleksi", "Reflection"],
+}
+TEXTBOX_ORDER = {"Objektif": 0, "Kriteria Kejayaan": 1, "Aktiviti PdPC": 2, "Refleksi": 3}
+
+
 def fill_textbox(page, label, value, multiline=False):
     value = clean_multiline(value) if multiline else clean(value)
     if not value:
         return
-    box = page.get_by_role("textbox", name=label).first
-    box.wait_for(state="visible", timeout=10000)
+    names = TEXTBOX_ALIASES.get(label) if isinstance(label, str) else None
+    box = page.get_by_role("textbox", name=re.compile("|".join(names), re.I) if names else label).first
+    try:
+        box.wait_for(state="visible", timeout=10000)
+    except Exception:
+        # New layouts label the boxes differently: fall back to the multi-line boxes in on-screen order.
+        order = TEXTBOX_ORDER.get(label)
+        areas = page.locator("textarea:visible")
+        try:
+            names_seen = page.evaluate("Array.from(document.querySelectorAll('textarea,input[type=text]')).filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||e.name||e.id||'').slice(0,40))")
+            log(f"Text boxes on screen: {names_seen}")
+        except Exception:
+            pass
+        if order is None or areas.count() != 4:
+            raise
+        box = areas.nth(order)
+        log(f"{label}: box found by position {order + 1}")
     scroll_to(box)
     box.fill(value, timeout=6000)
     log(f"Filled {label}")
